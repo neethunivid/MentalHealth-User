@@ -511,7 +511,7 @@ const MembershipForm = () => {
                                             <FormInputTextField
                                                 name="namek"
                                                 control={control}
-                                                caption="姪"
+                                                caption="名"
                                                 captionOnLeft={true}
                                                 fullwidth={false}
                                                 className='second-field-inputs'

@@ -82,12 +82,12 @@ const Diary: React.FC = () => {
     const demo = localStorage.getItem("roomType") || "other";
     console.log('ROOM TYPE ', demo);
     const roomTypeMap: { [key: string]: number } = {
-          normal: 1,
-        anxiety: 2,
-        blackmail: 3,
-        other: 4,
-        growingup: 5,
-        diary: 6
+      normal: 1,
+      anxiety: 2,
+      blackmail: 3,
+      other: 4,
+      growingup: 5,
+      diary: 6
     };
 
     let result = roomTypeMap[demo as string] || 6;

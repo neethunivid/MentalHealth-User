@@ -5,7 +5,7 @@ import apiClient from "../../API/API-client";
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import Pagination from "../../Components/Common/PaginationComponent";
 import TreeView from "../../Components/Common/TreeData";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import DateConversion from "../../Components/Common/DateConversion";
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import RemarksLayout from "./RemarksLayout";
@@ -21,36 +21,82 @@ const RemarkList = () => {
   const [expandedRemark, setExpandedRemark] = useState<string | null>(null);
   const [remarkdata, setRemarkTreData] = useState<any>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [expandedRemarkData, setExpandedReamarkData] = useState<any>();
   const [loaded, SetLoaded] = useState(false)
   const resultsPerPage = 10;
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
 
+  const searchParams = new URLSearchParams(location.search);
+  const activeMenuTab = searchParams.get('tab') || localStorage.getItem('activeMenuLink') || 'tree';
+  const roomType = localStorage.getItem('roomType') ?? 'normal';
+
+  const toTimestamp = (dateArray: any): number => {
+    if (!Array.isArray(dateArray) || dateArray.length < 5) return 0;
+    const [year, month, day, hours, minutes, seconds = 0] = dateArray;
+    return new Date(year, month - 1, day, hours, minutes, seconds).getTime() || 0;
+  };
+
   /**
-   * get the remark based on the current page
+   * get the remark based on the current page, roomType, and active tab (tree / recent / newarticle)
    */
   useEffect(() => {
+    if (activeMenuTab === 'newarticle') {
+      navigate('/newarticles', { replace: true });
+      return;
+    }
+    if (activeMenuTab === 'recent') {
+      const isLoggedIn = Boolean(localStorage.getItem('memberNo') || localStorage.getItem('token'));
+      if (!isLoggedIn) {
+        window.location.href = '/forum1.html';
+        return;
+      }
+    }
+    setExpandedRemark(null);
     getRemarkList();
-  }, [currentPage]);
+  }, [currentPage, roomType, activeMenuTab]);
 
 
   /**
    * function to get the remarks
    */
   const getRemarkList = async () => {
-    let roomType = localStorage.getItem("roomType")
+    const currentRoomType = localStorage.getItem("roomType") || "normal";
+    const pageSize = activeMenuTab === 'recent' ? 15 : activeMenuTab === 'newarticle' ? 10 : resultsPerPage;
+    const pageIndex = activeMenuTab === 'tree' ? currentPage - 1 : 0;
+
     try {
       const DataRequest = {
-        type: roomType,
-        page: currentPage - 1,
-        size: 10
+        type: currentRoomType,
+        page: pageIndex,
+        size: pageSize
       };
       const apiData = await apiClient.post("api/reply/tree/list", DataRequest, {});
       if (apiData && apiData.data && apiData.data.data) {
-        setRemarkList(apiData.data.data);
-        setCount(apiData.data.count);
-        setTotalPages(Math.ceil(apiData.data.count / resultsPerPage));
+        let items: any[] = apiData.data.data;
+
+        if (activeMenuTab === 'recent') {
+          items = items
+            .filter((item) => item?.status == null || String(item.status) === '1')
+            .sort((a, b) => Number(b.id) - Number(a.id))
+            .slice(0, 15);
+          setRemarkList(items);
+          setCount(items.length);
+          setTotalPages(1);
+        } else if (activeMenuTab === 'newarticle') {
+          items = items
+            .filter((item) => item?.status == null || String(item.status) === '1')
+            .sort((a, b) => toTimestamp(b.date) - toTimestamp(a.date))
+            .slice(0, 10);
+          setRemarkList(items);
+          setCount(items.length);
+          setTotalPages(1);
+        } else {
+          setRemarkList(items);
+          setCount(apiData.data.count);
+          setTotalPages(Math.ceil(apiData.data.count / resultsPerPage));
+        }
       }
     } catch (error) {
       console.error("Error sending Data:", error);
@@ -140,7 +186,6 @@ const RemarkList = () => {
     return date >= fortyEightHoursAgo && date <= now;
   };
 
-  const roomType = localStorage.getItem('roomType') ?? 'normal';
   const roomThemeClass = `bbs-theme bbs-theme--${roomType}`;
 
   return (
@@ -171,7 +216,7 @@ const RemarkList = () => {
                   <Grid item xs={9} sm={10} className="left-side" style={{ minWidth: 0 }}>
                     <Typography className="staricon">{`★`}</Typography>
                     <Typography className="titles" onClick={() => toggleExpandRemark(item, true)}>{item?.title}</Typography>
-                    <Typography className="membername">{`By ${item.memberName}`}</Typography>
+                    <Typography className="membername">{`By ${item.memberId}`}</Typography>
                     <Typography className="date">{DateConversion(item?.date)}</Typography>
                     <Typography className="remark-no">{item?.remarkNo}</Typography>
                     {isWithin48Hours(item?.date) && <Typography className="info-text-red">new!</Typography>}
@@ -200,7 +245,7 @@ const RemarkList = () => {
                 <Divider className="remark-divider" />
               </div>
             ))}
-            {count > resultsPerPage && (
+            {activeMenuTab === 'tree' && count > resultsPerPage && (
               <Grid className="pagination-container">
                 <Typography className="page-info">[直接移動] </Typography>
                 <Grid className="page-buttons-container"></Grid>

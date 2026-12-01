@@ -41,6 +41,7 @@ import RedirectToHome from "./Pages/HomePage/RedirecttoHome";
 import Search from "./Pages/Search/Search";
 import CancelMembership from "./Pages/Login/CancelMembership";
 import Diary from "./Pages/Remarks/diary";
+import NewArticles from "./Pages/Remarks/NewArticles";
 
 const baseTheme = createTheme({
   typography: {
@@ -92,6 +93,7 @@ const AppRouter: React.FC = () => {
                 <Route path="/other_reference_books" element={<OtherBooks />} />
                 <Route path="/remarklist" element={<RemarkList />} />
                 <Route path="/remarktree_reply" element={<RemarkTreeList />} />
+                <Route path="/newarticles" element={<NewArticles />} />
                 <Route path="/newremark" element={<NewRemark />} />\
                 <Route path="/diary" element={<Diary />} />
                 <Route path="/remarksuccess" element={<RemarkSuccess />} />
