@@ -68,7 +68,7 @@ const Login = () => {
                 localStorage.setItem('memberNo', apiData.data.data.user.id);
                 localStorage.setItem('memberName', apiData.data.data.user.name);
                 apiClient.setToken(apiData.data.data.token);
-                navigate('/remarklist');
+                navigate('/remarklist?tab=tree');
             }
         } catch (error) {
             //console.error("Login Failed : ", error)

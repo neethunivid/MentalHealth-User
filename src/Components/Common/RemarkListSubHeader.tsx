@@ -6,9 +6,9 @@ type MenuLinkType = 'tree' | 'recent' | 'newarticle' | 'diary' | 'advice';
 type RoomType = 'normal' | 'anxiety' | 'blackmail' | 'other' | 'growingup' | 'diary';
 
 const menuLinks: { key: MenuLinkType; label: string; href: string }[] = [
-    { key: 'tree', label: 'ツリー', href: '/forum.html' },
-    { key: 'recent', label: '新着順', href: '/forum.html' },
-    { key: 'newarticle', label: '新記事', href: '/forum.html' },
+    { key: 'tree', label: 'ツリー', href: '/remarklist' },
+    { key: 'recent', label: '新着順', href: '/remarklist' },
+    { key: 'newarticle', label: '新記事', href: '/newarticles' },
     { key: 'diary', label: '日記', href: '/diary' },
     { key: 'advice', label: 'Advice', href: '/advice.html' },
 ];
@@ -18,7 +18,7 @@ const RemarkListSubHeader = () => {
     const [activeMenuIndex, setActiveMenuIndex] = useState<number>(() => {
         const savedMenuKey = localStorage.getItem('activeMenuLink');
         const savedIndex = menuLinks.findIndex((link) => link.key === savedMenuKey);
-        return savedIndex >= 0 ? savedIndex : 4;
+        return savedIndex >= 0 ? savedIndex : 0;
     });
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const navigate = useNavigate();
@@ -46,19 +46,33 @@ const RemarkListSubHeader = () => {
         localStorage.setItem('roomType', roomType); // Store room type in local storage
         setActiveIndex(index);
         setIsMenuOpen(false); // Hide the menu sub-row after selection
-        navigate('/remarklist'); // Navigate to the remark list
+        const activeKey = menuLinks[activeMenuIndex]?.key;
+        if (activeKey === 'newarticle') {
+            navigate(`/newarticles?room=${roomType}`);
+        } else if (activeKey === 'recent' || activeKey === 'tree') {
+            navigate(`/remarklist?tab=${activeKey}`);
+        } else {
+            localStorage.setItem('activeMenuLink', 'tree');
+            setActiveMenuIndex(0);
+            navigate('/remarklist?tab=tree');
+        }
     };
 
     const handleMenuLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, index: number, href: string) => {
         e.preventDefault();
+        const selectedKey = menuLinks[index].key;
         setActiveMenuIndex(index);
-        localStorage.setItem('activeMenuLink', menuLinks[index].key);
+        localStorage.setItem('activeMenuLink', selectedKey);
         setIsMenuOpen(false);
-        if (menuLinks[index].key === 'diary') {
+        if (selectedKey === 'diary') {
             localStorage.setItem('roomType', 'diary');
             setActiveIndex(indexMap.diary);
         }
-        if (href !== '#') {
+        if (href === '/remarklist') {
+            navigate(`/remarklist?tab=${selectedKey}`);
+        } else if (href.startsWith('/') && !href.endsWith('.html')) {
+            navigate(href);
+        } else if (href !== '#') {
             // Use window.location for external/static .html pages (not React routes)
             window.location.href = href;
         }
@@ -107,28 +121,28 @@ const RemarkListSubHeader = () => {
             {/* /)} */}
 
             <ul id="menu-shimin-pc" className="menu">
-                <li className={`room menu_items ${activeIndex === 1 ? "active" : ""}`} onClick={() => handleRoomTypeClick("normal")}>
-                    <a href='/remarklist'>
+                <li className={`room menu_items ${activeIndex === 1 ? "active" : ""}`}>
+                    <a href='/remarklist' onClick={(e) => { e.preventDefault(); handleRoomTypeClick("normal"); }}>
                         <strong className="room_items">普通</strong>
                     </a>
                 </li>
-                <li className={`room menu_items ${activeIndex === 2 ? "active-room2" : ""}`} onClick={() => handleRoomTypeClick("anxiety")}>
-                    <a href='/remarklist'>
+                <li className={`room menu_items ${activeIndex === 2 ? "active-room2" : ""}`}>
+                    <a href='/remarklist' onClick={(e) => { e.preventDefault(); handleRoomTypeClick("anxiety"); }}>
                         <strong className="room_items">不安</strong>
                     </a>
                 </li>
-                <li className={`room menu_items ${activeIndex === 3 ? "active-room3" : ""}`} onClick={() => handleRoomTypeClick("blackmail")}>
-                    <a href='/remarklist'>
+                <li className={`room menu_items ${activeIndex === 3 ? "active-room3" : ""}`}>
+                    <a href='/remarklist' onClick={(e) => { e.preventDefault(); handleRoomTypeClick("blackmail"); }}>
                         <strong className="room_items">強迫</strong>
                     </a>
                 </li>
-                <li className={`room menu_items ${activeIndex === 4 ? "active-room4" : ""}`} onClick={() => handleRoomTypeClick("other")}>
-                    <a href='/remarklist'>
+                <li className={`room menu_items ${activeIndex === 4 ? "active-room4" : ""}`}>
+                    <a href='/remarklist' onClick={(e) => { e.preventDefault(); handleRoomTypeClick("other"); }}>
                         <strong className="room_items">うつ他</strong>
                     </a>
                 </li>
-                <li className={`room menu_items ${activeIndex === 5 ? "active-room5" : ""}`} onClick={() => handleRoomTypeClick("growingup")}>
-                    <a href='/remarklist'>
+                <li className={`room menu_items ${activeIndex === 5 ? "active-room5" : ""}`}>
+                    <a href='/remarklist' onClick={(e) => { e.preventDefault(); handleRoomTypeClick("growingup"); }}>
                         <strong className="room_items">成長</strong>
                     </a>
                 </li>
