@@ -63,7 +63,8 @@ const Login = () => {
                     snackbaraopen: true,
                     message: "ログイン成功"
                 });
-                localStorage.setItem('roomType', data.roomSelection);
+                localStorage.setItem('roomType', data.roomSelection || 'normal');
+                localStorage.setItem('activeMenuLink', 'tree');
                 localStorage.setItem('memberId', apiData.data.data.user.memberId);
                 localStorage.setItem('memberNo', apiData.data.data.user.id);
                 localStorage.setItem('memberName', apiData.data.data.user.name);

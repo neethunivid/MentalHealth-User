@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './RemarkListSubHeader.scss';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 type MenuLinkType = 'tree' | 'recent' | 'newarticle' | 'diary' | 'advice';
 type RoomType = 'normal' | 'anxiety' | 'blackmail' | 'other' | 'growingup' | 'diary';
@@ -22,6 +22,7 @@ const RemarkListSubHeader = () => {
     });
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const indexMap: Record<RoomType, number> = {
         normal: 1,
@@ -33,12 +34,25 @@ const RemarkListSubHeader = () => {
     };
 
     useEffect(() => {
-        const roomType = localStorage.getItem('roomType') as RoomType | 'other'; // Get room type from local storage
-        console.log('ROOM TYPE ', roomType);
-        if (roomType) {
-            setActiveIndex(indexMap[roomType]); // Set active index based on room type
+        const savedRoom = (localStorage.getItem('roomType') as RoomType) || 'normal';
+        if (!localStorage.getItem('roomType')) {
+            localStorage.setItem('roomType', 'normal');
         }
-    }, []);
+        setActiveIndex(indexMap[savedRoom] ?? indexMap.normal);
+
+        const searchParams = new URLSearchParams(location.search);
+        const tabParam = searchParams.get('tab') as MenuLinkType | null;
+        if (tabParam) {
+            const tabIdx = menuLinks.findIndex((link) => link.key === tabParam);
+            if (tabIdx >= 0) {
+                setActiveMenuIndex(tabIdx);
+                localStorage.setItem('activeMenuLink', tabParam);
+            }
+        } else if (location.pathname === '/remarklist') {
+            setActiveMenuIndex(0);
+            localStorage.setItem('activeMenuLink', 'tree');
+        }
+    }, [location.pathname, location.search]);
 
     const handleRoomTypeClick = (roomType: RoomType) => {
         console.log("clicked", roomType);
