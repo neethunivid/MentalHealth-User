@@ -67,12 +67,13 @@ const RemarkList = () => {
     const pageIndex = activeMenuTab === 'tree' ? currentPage - 1 : 0;
 
     try {
+      const endpoint = activeMenuTab === 'recent' ? "api/reply/tree/recent" : "api/reply/tree/list";
       const DataRequest = {
         type: currentRoomType,
         page: pageIndex,
         size: pageSize
       };
-      const apiData = await apiClient.post("api/reply/tree/list", DataRequest, {});
+      const apiData = await apiClient.post(endpoint, DataRequest, {});
       if (apiData && apiData.data && apiData.data.data) {
         let items: any[] = apiData.data.data;
 
@@ -222,20 +223,28 @@ const RemarkList = () => {
                     {isWithin48Hours(item?.date) && <Typography className="info-text-red">new!</Typography>}
                   </Grid>
                   <Grid item xs={3} sm={2} className="remark-right">
-                    <Box className="remark-count">
-                      <Typography className="remark-count-text">{item?.count}</Typography>
-                    </Box>
-                    {item?.count === 0 ?
+                    {activeMenuTab === 'recent' ? (
                       <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item, true)}>
                         <KeyboardArrowRightIcon className="remark-icon" />
-                      </IconButton> :
-                      <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item)}>
-                        <KeyboardArrowDownIcon className="remark-icon" />
                       </IconButton>
-                    }
+                    ) : (
+                      <>
+                        <Box className="remark-count">
+                          <Typography className="remark-count-text">{item?.count}</Typography>
+                        </Box>
+                        {item?.count === 0 ?
+                          <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item, true)}>
+                            <KeyboardArrowRightIcon className="remark-icon" />
+                          </IconButton> :
+                          <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item)}>
+                            <KeyboardArrowDownIcon className="remark-icon" />
+                          </IconButton>
+                        }
+                      </>
+                    )}
                   </Grid>
                 </Grid>
-                {expandedRemark === item.id && remarkdata && item.id && loaded && (
+                {activeMenuTab !== 'recent' && expandedRemark === item.id && remarkdata && item.id && loaded && (
                   <Grid container>
                     <Box>
                       <TreeView value={remarkdata} id={item.id} onNodeClick={handleNodeClick} />

@@ -103,7 +103,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
     const msg = rawMessage?.trim() || '送信に失敗しました。';
     if (/Reply title contains prohibited NG words/i.test(msg)) {
       alert(`タイトルに禁止ワード（NGワード）が含まれているため送信できません。\n${msg}`);
-    } else if (/prohibited NG words/i.test(msg)) {
+    } else if (/Reply contains prohibited NG words/i.test(msg)) {
       alert(`発言内容に禁止ワード（NGワード）が含まれているため送信できません。\n${msg}`);
     } else {
       alert(msg);
