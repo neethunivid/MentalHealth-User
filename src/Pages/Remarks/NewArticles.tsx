@@ -143,7 +143,7 @@ function NewArticles() {
     nodes.map((node) => {
       const entry = node.item;
       const isRoot = level === 0;
-      const authorLabel = entry.memberName || entry.memberId || '';
+      const authorLabel = entry.memberId ?? entry.memberid ?? entry.memberName ?? '';
       return (
         <Box key={entry.id} sx={{ pl: { xs: level * 1.25, sm: level * 2.5 }, mt: 0.5 }}>
           <Typography variant="body2" sx={{ fontSize: '13px', lineHeight: 1.6, wordBreak: 'break-word' }}>
@@ -224,7 +224,7 @@ function NewArticles() {
                         </Grid>
                         <Grid className="textbox-right">
                           <Typography className="remark-text">
-                            {item.memberName || item.memberId}
+                            {item.memberId ?? item.memberid ?? item.memberName}
                           </Typography>
                         </Grid>
                       </Grid>
@@ -302,6 +302,7 @@ function NewArticles() {
                           id={item.id}
                           parentId={item.remarks}
                           type={item.type}
+                          memberId={item.memberId ?? item.memberid}
                         />
                       )}
 

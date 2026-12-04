@@ -22,6 +22,7 @@ interface RemarkInfoReplyCardProps {
   id: number;
   parentId?: number;
   type?: number | string;
+  memberId?: string | number;
 }
 
 /**
@@ -47,7 +48,8 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
     onToggleAddDiary,
     id,
     parentId,
-    type
+    type,
+    memberId: cardMemberId
   } = props;
 
 
@@ -57,7 +59,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   const [isReplyContainerOpenStatus, setIsReplyContainerOpen] = useState(false);
   const [isAddDiaryContainerOpenStatus, setIsAddDiaryContainerOpen] = useState(false);
   const [isPreviewChecked, setIsPreviewChecked] = useState(false);
-  let memberId = localStorage.getItem("memberNo")
+  let memberId = localStorage.getItem("memberNo");
   let memberName = localStorage.getItem("memberName")
   const navigate = useNavigate();
 
@@ -188,7 +190,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
                 return `images/${image}`;
               })()} alt="Profile" />
             </div>
-            <Typography className='name'>{name}</Typography>
+            <Typography className='name'>{cardMemberId != null && cardMemberId !== '' ? cardMemberId : name}</Typography>
           </div>
           <div className="row-right">
             <Typography className='remark-title'>{remarkTitle}</Typography>

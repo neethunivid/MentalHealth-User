@@ -99,6 +99,7 @@ function RemarkTreeList() {
               id={node.item.id}
               parentId={node.item.remarks}
               type={node.item.type}
+              memberId={node.item.memberId ?? node.item.memberid}
             />
             {node.children.length > 0 && renderTree(node.children)}
           </Grid>
@@ -149,6 +150,7 @@ function RemarkTreeList() {
                   id={expandedRemarkData.id}
                   parentId={expandedRemarkData.remarks}
                   type={expandedRemarkData.type}
+                  memberId={expandedRemarkData.memberId ?? expandedRemarkData.memberid}
                 />
               </>
             )}
