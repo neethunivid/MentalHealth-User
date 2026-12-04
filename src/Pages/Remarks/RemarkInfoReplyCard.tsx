@@ -205,7 +205,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
       </Box>
 
       <Grid className="btn-container">
-        {(result === 5 || result === 6) && (
+        {(result === 6) && (
           <button
             className="followbtn"
             onClick={() => {
