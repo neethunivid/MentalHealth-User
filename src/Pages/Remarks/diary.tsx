@@ -289,7 +289,7 @@ const Diary: React.FC = () => {
                 <Grid item xs={9} sm={10} className="left-side" style={{ minWidth: 0 }}>
                   <Typography className="staricon">{`★`}</Typography>
                   <Typography className="titles" onClick={() => toggleExpandRemark(item, true)}>{item?.title}</Typography>
-                  <Typography className="membername">{`By ${item.memberName}`}</Typography>
+                  <Typography className="membername">{`By ${item.memberId ?? item.memberid ?? item.memberName}`}</Typography>
                   <Typography className="date">{DateConversion(item?.date)}</Typography>
                   <Typography className="remark-no">{item?.remarkNo}</Typography>
                   {isWithin48Hours(item?.date) && <Typography className="info-text-red">new!</Typography>}
