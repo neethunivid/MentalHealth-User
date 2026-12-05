@@ -195,6 +195,9 @@ const MembershipForm = () => {
         else if (data.email2 && !(/^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(data.email2))) {
             alert("メールアドレス2を正しく入力してください");
         }
+        else if (data.email2 && data.email1 === data.email2) {
+            alert("メールアドレス1とメールアドレス2は同じにできません。");
+        }
         else if (data.speech_title === undefined) {
             alert("投稿タイトルを入力してください。");
         }
