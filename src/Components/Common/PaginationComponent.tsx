@@ -80,7 +80,7 @@ const Pagination: React.FC<PaginationProps> = ({ page, totalPages, currentPage, 
         pageNumbers.push(
           <button key={i} className="pagination-button" style={{
             color: currentPage === i ? "#003399" : "black",
-          }} >
+          }} onClick={() => onPageChange(i)}>
             {i}
           </button>
         );
@@ -93,6 +93,7 @@ const Pagination: React.FC<PaginationProps> = ({ page, totalPages, currentPage, 
               border: 0, backgroundColor: "white", fontSize: 16,
               paddingLeft: 4, paddingRight: 4,
             }}
+            onClick={() => onPageChange(i)}
           >
             <b> [ {i} ] </b>
           </button>

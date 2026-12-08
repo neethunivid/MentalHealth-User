@@ -57,7 +57,6 @@ const RemarkListSubHeader = () => {
     const handleRoomTypeClick = (roomType: RoomType) => {
         console.log("clicked", roomType);
         const index = indexMap[roomType]; // Get index based on room type
-        localStorage.setItem('roomType', roomType); // Store room type in local storage
         setActiveIndex(index);
         setIsMenuOpen(false); // Hide the menu sub-row after selection
         const activeKey = menuLinks[activeMenuIndex]?.key;
@@ -79,7 +78,6 @@ const RemarkListSubHeader = () => {
         localStorage.setItem('activeMenuLink', selectedKey);
         setIsMenuOpen(false);
         if (selectedKey === 'diary') {
-            localStorage.setItem('roomType', 'diary');
             setActiveIndex(indexMap.diary);
         }
         if (href === '/remarklist') {

@@ -54,6 +54,7 @@ const RemarkList = () => {
       }
     }
     setExpandedRemark(null);
+    setCurrentPage(1);
     getRemarkList();
   }, [currentPage, roomType, activeMenuTab]);
 
