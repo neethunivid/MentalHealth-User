@@ -364,6 +364,7 @@
   padding-top: 5px;
   padding-bottom: 5px;
   font-size: 13px !important;
+  white-space: pre-line;
 }
 
 .followbtn {
@@ -487,6 +488,7 @@
   font-size: 16px !important;
   margin: 10px 0 !important;
   line-height: 1.8 !important;
+  white-space: pre-line;
   /* Adjust margin as needed */
 }
 
@@ -668,6 +670,7 @@
   .remark-text {
     padding: 0;
     line-height: 1.4;
+    white-space: pre-line;
   }
 
   .remark-divider {
