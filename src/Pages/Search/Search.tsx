@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Button, Divider, Grid, IconButton, TextField, Typography } from '@mui/material';
-import Breadcrumb from '../../Components/Common/BreadCrumb';
-import Heading from '../../Components/Common/Heading';
-import Notice from '../../Components/Common/Notice';
+import RemarksLayout from '../Remarks/RemarksLayout';
 import apiClient from '../../API/API-client';
 import DateConversion from '../../Components/Common/DateConversion';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
@@ -20,13 +18,14 @@ const Search: React.FC = () => {
     });
 
     const [remarkList, setRemarkList] = useState<any[]>([]);
+    const [totalCount, setTotalCount] = useState<number>(0);
     const [loadError, setLoadError] = useState('');
     const [hasSearched, setHasSearched] = useState(false);
     const [expandedRemark, setExpandedRemark] = useState<string | null>(null);
     const [expandedRemarkData, setExpandedReamarkData] = useState<any>();
     const [loaded, SetLoaded] = useState(false)
-     const [remarkdata, setRemarkTreData] = useState<any>();
-       const navigate = useNavigate();
+    const [remarkdata, setRemarkTreData] = useState<any>();
+    const navigate = useNavigate();
 
 
     /**
@@ -46,14 +45,12 @@ const Search: React.FC = () => {
                 size: pageSize
             };
             const apiData = await apiClient.post("api/reply/tree/list", DataRequest, {});
-            if (apiData && apiData.data && apiData.data.data) {
-                let items: any[] = apiData.data.data;
+            if (apiData && apiData.data) {
+                let items: any[] = Array.isArray(apiData.data.data) ? apiData.data.data : [];
 
                 setRemarkList(items);
+                setTotalCount(Number(apiData.data.count ?? items.length) || 0);
                 setHasSearched(true);
-                console.log("Remark List:", items);
-                // setCount(apiData.data.count);
-                //setTotalPages(Math.ceil(apiData.data.count / resultsPerPage));
             }
         } catch (error) {
             setHasSearched(true);
@@ -125,118 +122,116 @@ const Search: React.FC = () => {
     };
 
     return (
-        <>
-            <Heading title="検索" />
-            <Box
-                component="main"
-                id="main"
-                sx={{
-                    maxWidth: '1200px',
-                    mx: 'auto',
-                    px: { xs: 2, sm: 3 },
-                    py: 2,
-                    fontFamily: '"MPLUSRounded1c", "M PLUS Rounded 1c", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif !important',
-                    '& *': {
-                        fontFamily: '"MPLUSRounded1c", "M PLUS Rounded 1c", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif !important',
-                    },
-                }}
-            >
-                <Grid container spacing={3}>
-                    <Grid item xs={12} md={8}>
-                        <Breadcrumb items={[{ title: 'HOME', href: '/' }, { title: '検索' }]} />
-                        <Box style={{ display: 'flex', flexWrap: 'wrap', gap: '15px 20px', fontSize: '14px', marginTop: '10px' }}
-                            sx={{
-                                display: 'flex',
-                                flexWrap: 'wrap',
-                                gap: '15px 20px',
-                                fontSize: '14px',
-                                '@media (max-width: 600px)': {
-                                    flexDirection: 'column',
-                                    alignItems: 'flex-start',
-                                    gap: '12px',
-                                },
-                            }}>
-                            <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="normal" {...register('roomSelection')} style={{ marginRight: '6px' }} />
-                                普通の部屋
-                            </label>
-                            <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="anxiety" {...register('roomSelection')} style={{ marginRight: '6px' }} />
-                                不安の部屋
-                            </label>
-                            <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="blackmail" {...register('roomSelection')} style={{ marginRight: '6px' }} />
-                                強迫の部屋
-                            </label>
-                            <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="other" {...register('roomSelection')} style={{ marginRight: '6px' }} />
-                                うつ他の部屋
-                            </label>
-                            <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="growth" {...register('roomSelection')} style={{ marginRight: '6px' }} />
-                                成長の部屋
-                            </label>
-                            <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="diary" {...register('roomSelection')} style={{ marginRight: '6px' }} />
-                                日記
-                            </label>
-                        </Box>
-                        <Box
-                            component="form"
-                            display="flex"
-                            gap={2}
-                            alignItems="flex-start"
-                            sx={{ flexDirection: 'column', marginTop: 2, marginBottom: 2 }}
-                        >
-                            <TextField
-                                id="site-search"
-                                name="q"
-                                type="search"
-                                placeholder="検索語句を入力してください"
-                                required
-                                fullWidth
-                                size="small"
-                                sx={{ borderRadius: 1, backgroundColor: '#fff', border: '1px solid #ccc' }}
-                            />
-                            <input type="hidden" name="cx" value="014389080614039104141:4pezvsvcwr8" />
-                            <Button type="button" onClick={getRemarkList} variant="contained" sx={{ minWidth: 96, borderRadius: 4, alignSelf: 'center' }}>
-                                検索
-                            </Button>
-                        </Box>
-
-                        {loadError && <Typography role="alert" color="error">{loadError}</Typography>}
-                        {hasSearched && !loadError && remarkList.length === 0 && (
-                            <Typography>該当する発言はありません。</Typography>
-                        )}
-                        {remarkList.length > 0 && <Divider className="remark-divider" />}
-                        {remarkList && remarkList.map((item: any, index: number) => (
-                            <div key={index}>
-                                <Grid container xs={12} className="sub-container" alignItems="flex-start" justifyContent="space-between">
-                                    <Grid item xs={9} sm={10} className="left-side" style={{ minWidth: 0 }}>
-                                        <Typography className="staricon">{`★`}</Typography>
-                                        <Typography className="titles" onClick={() => toggleExpandRemark(item, true)}>{item?.title}</Typography>
-                                        <Typography className="membername">{`By ${item.memberId}`}</Typography>
-                                        <Typography className="date">{DateConversion(item?.date)}</Typography>
-                                        <Typography className="remark-no">{item?.remarkNo}</Typography>
-                                        {isWithin48Hours(item?.date) && <Typography className="info-text-red">new!</Typography>}
-                                    </Grid>
-                                    <Grid item xs={3} sm={2} className="remark-right">
-                                        <Box className="remark-count">
-                                            <Typography className="remark-count-text">{item?.count}</Typography>
-                                        </Box>
-                                    </Grid>
-                                </Grid>
-                                <Divider className="remark-divider" />
-                            </div>
-                        ))}
-                    </Grid>
-
-                    <Grid item xs={12} md={4}>
-                        <Notice />
-                    </Grid>
+        <RemarksLayout>
+            <Grid className="container-remarkdetails">
+                <Grid
+                    className="heading-container"
+                    sx={{
+                        backgroundColor: '#47c947',
+                        border: '1px solid #47c947',
+                        borderRadius: '9px 9px 0 0',
+                        color: '#ffffff',
+                        padding: '7px 15px',
+                    }}
+                >
+                    <Typography className="heading" sx={{ color: '#ffffff', fontWeight: 'bold' }}>
+                        検索
+                    </Typography>
                 </Grid>
-            </Box>
-        </>
+                <Box sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+                    <Box style={{ display: 'flex', flexWrap: 'wrap', gap: '15px 20px', fontSize: '14px', marginTop: '10px' }}
+                        sx={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: '15px 20px',
+                            fontSize: '14px',
+                            '@media (max-width: 600px)': {
+                                flexDirection: 'column',
+                                alignItems: 'flex-start',
+                                gap: '12px',
+                            },
+                        }}>
+                        <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
+                            <input type="radio" value="normal" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                            普通の部屋
+                        </label>
+                        <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
+                            <input type="radio" value="anxiety" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                            不安の部屋
+                        </label>
+                        <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
+                            <input type="radio" value="blackmail" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                            強迫の部屋
+                        </label>
+                        <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
+                            <input type="radio" value="other" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                            うつ他の部屋
+                        </label>
+                        <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
+                            <input type="radio" value="growth" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                            成長の部屋
+                        </label>
+                        <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
+                            <input type="radio" value="diary" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                            日記
+                        </label>
+                    </Box>
+                    <Box
+                        component="form"
+                        display="flex"
+                        gap={2}
+                        alignItems="flex-start"
+                        sx={{ flexDirection: 'column', marginTop: 2, marginBottom: 2 }}
+                    >
+                        <TextField
+                            id="site-search"
+                            name="q"
+                            type="search"
+                            placeholder="検索語句を入力してください"
+                            required
+                            fullWidth
+                            size="small"
+                            sx={{ borderRadius: 1, backgroundColor: '#fff', border: '1px solid #ccc' }}
+                        />
+                        <input type="hidden" name="cx" value="014389080614039104141:4pezvsvcwr8" />
+                        <Button type="button" onClick={getRemarkList} variant="contained" sx={{ minWidth: 96, borderRadius: 4, alignSelf: 'center' }}>
+                            検索
+                        </Button>
+                    </Box>
+
+                    {loadError && <Typography role="alert" color="error">{loadError}</Typography>}
+                    {hasSearched && !loadError && (
+                        <Typography sx={{ mb: 1.5, fontSize: '14px', fontWeight: 600 }}>
+                            {`検索結果　${remarkList.length}件　　${totalCount}件中`}
+                        </Typography>
+                    )}
+                    {/* {hasSearched && !loadError && remarkList.length === 0 && (
+                        <Typography>該当する発言はありません。</Typography>
+                    )} */}
+                    {remarkList.length > 0 && <Divider className="remark-divider" />}
+                    {remarkList && remarkList.map((item: any, index: number) => (
+                        <div key={index}>
+                            <Grid container xs={12} className="sub-container" alignItems="flex-start" justifyContent="space-between">
+                                <Grid item xs={9} sm={10} className="left-side" style={{ minWidth: 0 }}>
+                                    <Typography className="staricon">{`★`}</Typography>
+                                    <Typography className="titles" onClick={() => toggleExpandRemark(item, true)}>{item?.title}</Typography>
+                                    <Typography className="membername">{`By ${item.memberId}`}</Typography>
+                                    <Typography className="date">{DateConversion(item?.date)}</Typography>
+                                    <Typography className="remark-no">{item?.remarkNo}</Typography>
+                                    {isWithin48Hours(item?.date) && <Typography className="info-text-red">new!</Typography>}
+                                </Grid>
+                                <Grid item xs={3} sm={2} className="remark-right">
+                                    <Box className="remark-count">
+                                        <Typography className="remark-count-text">{item?.count}</Typography>
+                                    </Box>
+                                </Grid>
+                            </Grid>
+                            <Divider className="remark-divider" />
+                        </div>
+                    ))}
+                </Box>
+            </Grid>
+        </RemarksLayout >
     );
 };
 
