@@ -14,7 +14,10 @@ import RemarksLayout from './RemarksLayout';
 function RemarkTreeList() {
   const location = useLocation();
   const { expandedRemarkData, remarkdata, id, parentid } = location.state || {};
-  const { parentcountvalue, tree } = DepthCount(remarkdata, parentid ? parentid : id);
+  const filteredRemarkData = Array.isArray(remarkdata) && expandedRemarkData?.id != null
+    ? remarkdata.filter((item: any) => item.id !== expandedRemarkData.id)
+    : remarkdata;
+  const { parentcountvalue, tree } = DepthCount(filteredRemarkData, parentid ? parentid : id);
   const [expandedReplyContainer, setExpandedReplyContainer] = useState<string | null>(null);
   const [expandedDiaryContainer, setExpandedDiaryContainer] = useState<string | null>(null);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
