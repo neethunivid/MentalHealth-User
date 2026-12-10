@@ -10,7 +10,7 @@ const menuLinks: { key: MenuLinkType; label: string; href: string }[] = [
     { key: 'recent', label: '新着順', href: '/remarklist' },
     { key: 'newarticle', label: '新記事', href: '/newarticles' },
     { key: 'diary', label: '日記', href: '/diary' },
-    { key: 'advice', label: 'Advice', href: '/advice.html' },
+    { key: 'advice', label: 'Advice', href: '/advice' },
 ];
 
 const RemarkListSubHeader = () => {
@@ -54,6 +54,10 @@ const RemarkListSubHeader = () => {
             const diaryIdx = menuLinks.findIndex((link) => link.key === 'diary');
             setActiveMenuIndex(diaryIdx >= 0 ? diaryIdx : 3);
             localStorage.setItem('activeMenuLink', 'diary');
+        } else if (location.pathname === '/advice') {
+            const adviceIdx = menuLinks.findIndex((link) => link.key === 'advice');
+            setActiveMenuIndex(adviceIdx >= 0 ? adviceIdx : 4);
+            localStorage.setItem('activeMenuLink', 'advice');
         } else if (location.pathname === '/remarklist') {
             setActiveMenuIndex(0);
             localStorage.setItem('activeMenuLink', 'tree');
@@ -69,6 +73,8 @@ const RemarkListSubHeader = () => {
         const activeKey = menuLinks[activeMenuIndex]?.key;
         if (activeKey === 'newarticle') {
             navigate(`/newarticles?room=${roomType}`);
+        } else if (activeKey === 'advice') {
+            navigate(`/advice?room=${roomType}`);
         } else if (activeKey === 'recent' || activeKey === 'tree') {
             navigate(`/remarklist?tab=${activeKey}&room=${roomType}`);
         } else {

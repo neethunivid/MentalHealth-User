@@ -119,7 +119,7 @@ const RemarkList = () => {
    * @param navigateOnExpand
    */
   const toggleExpandRemark = async (item: any, navigateOnExpand = false) => {
-    if (expandedRemark === item.id) {
+    if (expandedRemark === item.id && !navigateOnExpand) {
       setExpandedRemark(null);
       setExpandedReamarkData(item);
     } else {
