@@ -241,9 +241,30 @@ const Diary: React.FC = () => {
     try {
       const apiData = await apiClient.get(`api/reply/children/${expandedRemarkData.id}`, {});
       if (apiData && apiData.data && apiData.data.data) {
-        navigate('/remarktree_reply', {
-          state: { expandedRemarkData: expandedRemarkData, remarkdata: apiData.data.data, id: id, parentid: expandedRemarkData.id }
-        });
+        const allItems: any[] = apiData.data.data;
+        const clickedNode = allItems.find((item) => item.id === id);
+
+        if (clickedNode) {
+          const descendantIds = new Set<number>([id]);
+          let added = true;
+          while (added) {
+            added = false;
+            for (const item of allItems) {
+              if (descendantIds.has(item.remarks) && !descendantIds.has(item.id)) {
+                descendantIds.add(item.id);
+                added = true;
+              }
+            }
+          }
+          const subtreeItems = allItems.filter((item) => item.id !== id && descendantIds.has(item.id));
+          navigate('/remarktree_reply', {
+            state: { expandedRemarkData: clickedNode, remarkdata: subtreeItems, id: id }
+          });
+        } else {
+          navigate('/remarktree_reply', {
+            state: { expandedRemarkData: expandedRemarkData, remarkdata: allItems, id: id, parentid: expandedRemarkData.id }
+          });
+        }
       }
     } catch (error) {
       console.error("Error fetching remark data:", error);
