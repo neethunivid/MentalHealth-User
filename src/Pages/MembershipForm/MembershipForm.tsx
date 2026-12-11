@@ -472,7 +472,6 @@ const MembershipForm = () => {
                                                         caption="姓"
                                                         captionOnLeft={true}
                                                         fullwidth={false}
-                                                        required={true}
                                                         id="membership-form-name2"
                                                     />
                                                 </Grid>
@@ -506,7 +505,6 @@ const MembershipForm = () => {
                                                 name="namek2"
                                                 control={control}
                                                 caption="姓"
-                                                required={true}
                                                 captionOnLeft={true}
                                                 fullwidth={false}
                                                 id="membership-form-namek2"
@@ -1144,19 +1142,18 @@ const MembershipForm = () => {
                         {/* Display only when the form data is submitted successfully */}
 
                         {(SendDataFlag === true && isEdit === false) &&
-                            <Grid sx={{ color: "red", backgroundColor: "#f9f9f9", padding: 5, fontSize: 17, border: 1, borderColor: "#8b5959ff", margin: 10 }}>
+                            <Grid sx={{ backgroundColor: "#f9f9f9", padding: 5, fontSize: 16, border: 1, borderColor: "#9f9f9f", margin: 10 }}>
                                 <Typography>
-                                    ご登録ありがとうございます。
+                                    お問合わせいただき、ありがとうございます。
                                 </Typography>
                                 <Typography>
-                                    掲示板に入室するには、会員ページの<br />
-                                    入室ボタンからログインして下さい。
+                                    後日、事務局よりメールにてご連絡致しますので、しばらくお待ち下さい。
                                 </Typography>
                             </Grid>}
                         {(SendDataFlag === true && isEdit === true) &&
-                            <Grid sx={{ backgroundColor: "#f9f9f9", padding: 5, fontSize: 17, border: 1, borderColor: "#7f5d5dff", margin: 10 }}>
+                            <Grid sx={{ backgroundColor: "#f9f9f9", padding: 5, fontSize: 16, border: 1, borderColor: "#9f9f9f", margin: 10 }}>
                                 <Typography>
-                                    入室ボタンからログインして下さい。
+                                    会員情報が正常に更新されました。
                                 </Typography>
 
                             </Grid>}

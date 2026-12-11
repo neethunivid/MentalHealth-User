@@ -63,17 +63,13 @@ const Login = () => {
                     snackbaraopen: true,
                     message: "ログイン成功"
                 });
-                const selectedRoom = data.roomSelection || 'normal';
-                const isDiary = selectedRoom === 'diary';
-                localStorage.setItem('roomType', selectedRoom);
-                localStorage.setItem('activeMenuLink', isDiary ? 'diary' : 'tree');
+                localStorage.setItem('roomType', data.roomSelection || 'normal');
+                localStorage.setItem('activeMenuLink', 'tree');
                 localStorage.setItem('memberId', apiData.data.data.user.memberId);
                 localStorage.setItem('memberNo', apiData.data.data.user.id);
                 localStorage.setItem('memberName', apiData.data.data.user.name);
-                localStorage.setItem('isRemarkMenuOpen', isDiary ? 'true' : 'false');
                 apiClient.setToken(apiData.data.data.token);
-
-                navigate(isDiary ? '/diary' : '/remarklist?tab=tree');
+                navigate('/remarklist?tab=tree');
             }
         } catch (error) {
             //console.error("Login Failed : ", error)

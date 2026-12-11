@@ -10,7 +10,7 @@ const menuLinks: { key: MenuLinkType; label: string; href: string }[] = [
     { key: 'recent', label: '新着順', href: '/remarklist' },
     { key: 'newarticle', label: '新記事', href: '/newarticles' },
     { key: 'diary', label: '日記', href: '/diary' },
-    { key: 'advice', label: 'Advice', href: '/advice.html' },
+    { key: 'advice', label: 'Advice', href: '/advice.html' }
 ];
 
 const RemarkListSubHeader = () => {
@@ -20,9 +20,7 @@ const RemarkListSubHeader = () => {
         const savedIndex = menuLinks.findIndex((link) => link.key === savedMenuKey);
         return savedIndex >= 0 ? savedIndex : 0;
     });
-    const [isMenuOpen, setIsMenuOpen] = useState<boolean>(
-        () => localStorage.getItem('isRemarkMenuOpen') === 'true'
-    );
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -50,10 +48,6 @@ const RemarkListSubHeader = () => {
                 setActiveMenuIndex(tabIdx);
                 localStorage.setItem('activeMenuLink', tabParam);
             }
-        } else if (location.pathname === '/diary') {
-            const diaryIdx = menuLinks.findIndex((link) => link.key === 'diary');
-            setActiveMenuIndex(diaryIdx >= 0 ? diaryIdx : 3);
-            localStorage.setItem('activeMenuLink', 'diary');
         } else if (location.pathname === '/remarklist') {
             setActiveMenuIndex(0);
             localStorage.setItem('activeMenuLink', 'tree');
@@ -63,18 +57,17 @@ const RemarkListSubHeader = () => {
     const handleRoomTypeClick = (roomType: RoomType) => {
         console.log("clicked", roomType);
         const index = indexMap[roomType]; // Get index based on room type
-        localStorage.setItem('roomType', roomType); // Store room type in local storage
         setActiveIndex(index);
-        //setIsMenuOpen(false); // Hide the menu sub-row after selection
+        setIsMenuOpen(false); // Hide the menu sub-row after selection
         const activeKey = menuLinks[activeMenuIndex]?.key;
         if (activeKey === 'newarticle') {
             navigate(`/newarticles?room=${roomType}`);
         } else if (activeKey === 'recent' || activeKey === 'tree') {
-            navigate(`/remarklist?tab=${activeKey}&room=${roomType}`);
+            navigate(`/remarklist?tab=${activeKey}`);
         } else {
             localStorage.setItem('activeMenuLink', 'tree');
             setActiveMenuIndex(0);
-            navigate(`/remarklist?tab=tree&room=${roomType}`);
+            navigate('/remarklist?tab=tree');
         }
     };
 
@@ -83,8 +76,8 @@ const RemarkListSubHeader = () => {
         const selectedKey = menuLinks[index].key;
         setActiveMenuIndex(index);
         localStorage.setItem('activeMenuLink', selectedKey);
+        setIsMenuOpen(false);
         if (selectedKey === 'diary') {
-            localStorage.setItem('roomType', 'diary');
             setActiveIndex(indexMap.diary);
         }
         if (href === '/remarklist') {
@@ -99,11 +92,7 @@ const RemarkListSubHeader = () => {
 
     const handleMenuToggle = (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
-        setIsMenuOpen((prev) => {
-            const next = !prev;
-            localStorage.setItem('isRemarkMenuOpen', String(next));
-            return next;
-        });
+        setIsMenuOpen((prev) => !prev);
     };
 
     return (
@@ -128,20 +117,20 @@ const RemarkListSubHeader = () => {
             </ul>
 
             {/* Shown only when MENU is clicked */}
-            {isMenuOpen && (
-                <ul id="menu-sub-pc" className="menu menu-sub-pc-list">
-                    {menuLinks.map((link, idx) => (
-                        <li
-                            key={link.key}
-                            className={`menu-sub-item menu_items ${activeMenuIndex === idx ? 'active-menu' : ''}`}
-                        >
-                            <a href={link.href} onClick={(e) => handleMenuLinkClick(e, idx, link.href)}>
-                                <strong className="room_items">{link.label}</strong>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            )}
+            {/* {isMenuOpen && ( */}
+            <ul id="menu-sub-pc" className="menu menu-sub-pc-list">
+                {menuLinks.map((link, idx) => (
+                    <li
+                        key={link.key}
+                        className={`menu-sub-item menu_items ${activeMenuIndex === idx ? 'active-menu' : ''}`}
+                    >
+                        <a href={link.href} onClick={(e) => handleMenuLinkClick(e, idx, link.href)}>
+                            <strong className="room_items">{link.label}</strong>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+            {/* /)} */}
 
             <ul id="menu-shimin-pc" className="menu">
                 <li className={`room menu_items ${activeIndex === 1 ? "active" : ""}`}>
