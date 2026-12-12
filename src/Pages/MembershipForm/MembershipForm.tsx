@@ -253,64 +253,90 @@ const MembershipForm = () => {
      */
 
     const handleSendData = async () => {
-        if (membershipData) {
-            try {
-                const DataRequest = {
-                    "name": membershipData.name,
-                    "name2": membershipData.name2,
-                    "namek": membershipData.namek,
-                    "namek2": membershipData.namek2,
-                    "memberid": membershipData.memberId,
-                    ...(isEdit ? { "id": membershipData.id } : {}),
-                    "icon": membershipData.icon,
-                    "password": membershipData.password,
-                    "sex": membershipData.sex === '男性' ? "1" : "2",
-                    "dob": formatDateString(membershipData.dob),
-                    "job": professionIndex.toString(),
-                    "job_additional": membershipData.occupation,
-                    "zipcode": formatPinNumber(membershipData.post_code),
-                    "address1": membershipData.city,
-                    "address2": membershipData.street_address,
-                    "address3": membershipData.building_name,
-                    "tel": formatPhoneNumber(membershipData.mobile_number),
-                    "workplace": membershipData.work_place,
-                    "howfound": membershipData.reference,
-                    "email_pc": membershipData.email1,
-                    "email_mob": membershipData.email2,
-                    "mailmagazine": membershipData.subscribeNewsletter === '購読' ? "1" : "2",
-                    "pref": prefectureIndex.toString(),
-                    "speech_title": membershipData.speech_title,
-                    "statement_title": membershipData.speech_title,
-                    "message": membershipData.message,
-                    "remarks_initial": 0,
-                    "status": isEdit ? membershipData.status : 1,
-                    "ngMember": 0,
-                    "deleteRequest": 0,
-                    "date": getCurrentDate(),
-                    "email_smart": membershipData.email1
+        try {
+            // Get the latest values from React Hook Form
+            const updatedData = getValues();
 
-                }
-                const apiData = isEdit ? await apiClient.put("api/members/updatemember", DataRequest, {}) : await apiClient.post("api/members/addMember", DataRequest, {});
-                if (apiData) {
-                    setSendDataFlag(true)
-                    // localStorage.removeItem('roomType');
-                    localStorage.removeItem('memberId');
-                    localStorage.removeItem('memberNo');
-                    localStorage.removeItem('memberName');
-                }
-            } catch (error: any) {
-                const errorCode = error?.response?.data?.error;
-                if (errorCode === "MemberId already exists") {
-                    alert("別の会員IDを選択してください。")
-                } else if (errorCode === "Email already exists") {
-                    alert("メールは既に存在します")
-                } else {
-                    alert("送信に失敗しました。時間をおいて再度お試しください。")
-                }
+            // Merge updated values with the existing membership data
+            const finalData = {
+                ...membershipData,
+                ...updatedData
+            };
+
+            // Construct updated postal code and phone number
+            const postCode = `${finalData.post_code_first}-${finalData.post_code_second}`;
+
+            const mobileNumber = [
+                finalData.mobile_number_first,
+                finalData.mobile_number_second,
+                finalData.mobile_number_third
+            ].join('-');
+
+            const selectedMonth = Number(finalData.dobMonth);
+            const selectedDay = Number(finalData.dobDay);
+
+            const dob = `${finalData.dobYear}-${String(selectedMonth).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+
+            const DataRequest = {
+                name: finalData.name,
+                name2: finalData.name2,
+                namek: finalData.namek,
+                namek2: finalData.namek2,
+                memberid: finalData.memberId,
+                ...(isEdit ? { id: finalData.id } : {}),
+                icon: finalData.icon,
+                password: finalData.password,
+                sex: finalData.sex === '男性' ? "1" : "2",
+                dob: dob,
+                job: professionIndex.toString(),
+                job_additional: finalData.occupation,
+                zipcode: formatPinNumber(postCode),
+                address1: finalData.city,
+                address2: finalData.street_address,
+                address3: finalData.building_name,
+                tel: formatPhoneNumber(mobileNumber),
+                workplace: finalData.work_place,
+                howfound: finalData.reference,
+                email_pc: finalData.email1,
+                email_mob: finalData.email2,
+                mailmagazine: finalData.subscribeNewsletter === '購読' ? "1" : "2",
+                pref: prefectureIndex.toString(),
+                speech_title: finalData.speech_title,
+                statement_title: finalData.speech_title,
+                message: finalData.message,
+                remarks_initial: 0,
+                status: isEdit ? finalData.status : 1,
+                ngMember: 0,
+                deleteRequest: 0,
+                date: getCurrentDate(),
+                email_smart: finalData.email1
+            };
+
+            const apiData = isEdit
+                ? await apiClient.put("api/members/updatemember", DataRequest, {})
+                : await apiClient.post("api/members/addMember", DataRequest, {});
+
+            if (apiData) {
+                setSendDataFlag(true);
+
+                localStorage.removeItem('roomType');
+                localStorage.removeItem('memberId');
+                localStorage.removeItem('memberNo');
+                localStorage.removeItem('memberName');
+            }
+
+        } catch (error: any) {
+            const errorCode = error?.response?.data?.error;
+
+            if (errorCode === "MemberId already exists") {
+                alert("別の会員IDを選択してください。");
+            } else if (errorCode === "Email already exists") {
+                alert("メールは既に存在します");
+            } else {
+                alert("送信に失敗しました。時間をおいて再度お試しください。");
             }
         }
     }
-
     useEffect(() => {
         const initializeForm = async () => {
             try {
