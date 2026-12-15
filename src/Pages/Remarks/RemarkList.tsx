@@ -258,8 +258,8 @@ const RemarkList = () => {
                           <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item, true)}>
                             <KeyboardArrowRightIcon className="remark-icon" />
                           </IconButton> :
-                          <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item)}>
-                            <KeyboardArrowDownIcon className="remark-icon" />
+                          <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item)} aria-expanded={expandedRemark === item.id} aria-label={expandedRemark === item.id ? '返信を閉じる' : '返信を表示'}>
+                            {expandedRemark === item.id ? <KeyboardArrowDownIcon className="remark-icon" /> : <KeyboardArrowRightIcon className="remark-icon" />}
                           </IconButton>
                         }
                       </>
