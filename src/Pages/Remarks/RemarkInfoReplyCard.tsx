@@ -59,8 +59,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   const [isReplyContainerOpenStatus, setIsReplyContainerOpen] = useState(false);
   const [isAddDiaryContainerOpenStatus, setIsAddDiaryContainerOpen] = useState(false);
   const [isPreviewChecked, setIsPreviewChecked] = useState(false);
-  let memberId = localStorage.getItem("memberNo");
-  let memberName = localStorage.getItem("memberName")
+  let memberId = localStorage.getItem("memberId");
   const navigate = useNavigate();
 
   const demo = localStorage.getItem("roomType") || "other";
@@ -338,7 +337,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
                 <Typography className='member-label'>発言者</Typography>
               </div>
               <Grid className="textbox-right">
-                <Typography className='remark-text'>{memberName}</Typography>
+                <Typography className='remark-text'>{memberId}</Typography>
               </Grid>
             </div>
             <Divider className="remark-divider" />

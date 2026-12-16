@@ -13,9 +13,9 @@ import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 const Search: React.FC = () => {
-    const { register, getValues } = useForm<{ roomSelection: string }>({
+    const { register, getValues } = useForm<{ roomSelection: string[] }>({
         defaultValues: {
-            roomSelection: localStorage.getItem('roomType') || 'normal',
+            roomSelection: [localStorage.getItem('roomType') || 'normal'],
         },
     });
 
@@ -34,28 +34,34 @@ const Search: React.FC = () => {
      */
     const getRemarkList = async () => {
         setLoadError('');
-        const currentRoomType = getValues('roomSelection');
+        const currentRoomTypes = getValues('roomSelection');
         const pageSize = 10;
         const pageIndex = 0;
 
-        try {
-            const DataRequest = {
-                type: currentRoomType,
-                title: (document.getElementById("site-search") as HTMLInputElement)?.value || '',
-                page: pageIndex,
-                size: pageSize
-            };
-            const apiData = await apiClient.post("api/reply/tree/list", DataRequest, {});
-            if (apiData && apiData.data && apiData.data.data) {
-                let items: any[] = apiData.data.data;
+        if (currentRoomTypes.length === 0) {
+            setRemarkList([]);
+            setHasSearched(true);
+            setLoadError('検索する部屋を選択してください。');
+            return;
+        }
 
-                setRemarkList(items);
-                setHasSearched(true);
-                console.log("Remark List:", items);
-                // setCount(apiData.data.count);
-                //setTotalPages(Math.ceil(apiData.data.count / resultsPerPage));
-            }
+        try {
+            const title = (document.getElementById("site-search") as HTMLInputElement)?.value || '';
+            const responses = await Promise.all(currentRoomTypes.map((type) =>
+                apiClient.post("api/reply/tree/list", {
+                    type,
+                    title,
+                    page: pageIndex,
+                    size: pageSize,
+                }, {})
+            ));
+            const items: any[] = responses.flatMap((apiData) => apiData?.data?.data || []);
+
+            setRemarkList(items);
+            setHasSearched(true);
+            console.log("Remark List:", items);
         } catch (error) {
+            setRemarkList([]);
             setHasSearched(true);
             setLoadError(
                 axios.isAxiosError(error) && error.response?.status === 403
@@ -157,27 +163,27 @@ const Search: React.FC = () => {
                                 },
                             }}>
                             <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="normal" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                                <input type="checkbox" value="normal" {...register('roomSelection')} style={{ marginRight: '6px' }} />
                                 普通の部屋
                             </label>
                             <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="anxiety" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                                <input type="checkbox" value="anxiety" {...register('roomSelection')} style={{ marginRight: '6px' }} />
                                 不安の部屋
                             </label>
                             <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="blackmail" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                                <input type="checkbox" value="blackmail" {...register('roomSelection')} style={{ marginRight: '6px' }} />
                                 強迫の部屋
                             </label>
                             <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="other" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                                <input type="checkbox" value="other" {...register('roomSelection')} style={{ marginRight: '6px' }} />
                                 うつ他の部屋
                             </label>
                             <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="growth" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                                <input type="checkbox" value="growth" {...register('roomSelection')} style={{ marginRight: '6px' }} />
                                 成長の部屋
                             </label>
                             <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                                <input type="radio" value="diary" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                                <input type="checkbox" value="diary" {...register('roomSelection')} style={{ marginRight: '6px' }} />
                                 日記
                             </label>
                         </Box>
