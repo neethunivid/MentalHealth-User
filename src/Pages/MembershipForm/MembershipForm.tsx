@@ -309,7 +309,7 @@ const MembershipForm = () => {
                 ngMember: 0,
                 deleteRequest: 0,
                 date: getCurrentDate(),
-                email_smart: finalData.email1
+                email_smart: finalData.email_smart ? finalData.email_smart : ""
             };
 
             const apiData = isEdit
@@ -423,7 +423,7 @@ const MembershipForm = () => {
             work_place: member.workplace ?? '',
             reference: member.howfound ?? '',
             email1: member.email_pc ?? '',
-            email2: member.email_mob || member.email_smart || '',
+            email2: member.email_mob ?? '',
             speech_title: member.speech_title ?? '',
             message: member.message ?? '',
             subscribeNewsletter: newsletterValue,
