@@ -4,7 +4,6 @@ import { Controller, useForm } from 'react-hook-form';
 import RemarksLayout from './RemarksLayout';
 import apiClient from '../../API/API-client';
 import { useNavigate } from 'react-router-dom';
-import { Girl } from '@mui/icons-material';
 import { extractApiErrorMessage, showRemarkErrorAlert } from './remarkErrorAlert';
 
 interface RemarkFormData {
@@ -14,11 +13,11 @@ interface RemarkFormData {
 }
 
 const NewRemark: React.FC = () => {
-  const memberName = localStorage.getItem('memberName') || '';
+  const memberIdDisplay = localStorage.getItem('memberId') || '';
   const [previewData, setPreviewData] = useState<RemarkFormData | null>(null);
   const [isPreviewChecked, setIsPreviewChecked] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
-  let memberId = localStorage.getItem("memberNo")
+  let memberId = localStorage.getItem("memberId")
   const navigate = useNavigate();
   const {
     handleSubmit,
@@ -60,7 +59,6 @@ const NewRemark: React.FC = () => {
     }
 
     const result = roomTypeMap[selectedRoom];
-    console.log("Selected Room:", selectedRoom);
 
     setSubmissionError('');
     try {
@@ -74,6 +72,7 @@ const NewRemark: React.FC = () => {
       if (apiData?.data?.code === 0 || apiData?.data?.error) {
         const msg = showRemarkErrorAlert(apiData?.data?.error || apiData?.data?.message);
         setSubmissionError(msg);
+        return;
       }
       if (apiData) {
         navigate('/remarksuccess');
@@ -128,7 +127,7 @@ const NewRemark: React.FC = () => {
                 <Typography className="member-label">発言者</Typography>
               </Grid>
               <Grid className="textbox-right">
-                <Typography className="remark-text">{memberName}</Typography>
+                <Typography className="remark-text">{memberIdDisplay}</Typography>
               </Grid>
             </Grid>
             <Divider className="remark-divider" />
@@ -172,7 +171,7 @@ const NewRemark: React.FC = () => {
                 <Typography className="member-label">発言者</Typography>
               </Grid>
               <Grid className="textbox-right">
-                <Typography className="remark-text">{memberName}</Typography>
+                <Typography className="remark-text">{memberIdDisplay}</Typography>
               </Grid>
             </Grid>
             <Divider className="remark-divider" />
