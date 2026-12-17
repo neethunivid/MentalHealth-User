@@ -3,7 +3,7 @@ import { Box, Checkbox, Divider, Grid, TextField, Typography } from '@mui/materi
 import { Controller, useForm } from 'react-hook-form';
 import RemarksLayout from './RemarksLayout';
 import apiClient from '../../API/API-client';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { extractApiErrorMessage, showRemarkErrorAlert } from './remarkErrorAlert';
 
 interface RemarkFormData {
@@ -19,6 +19,7 @@ const NewRemark: React.FC = () => {
   const [submissionError, setSubmissionError] = useState('');
   let memberId = localStorage.getItem("memberId")
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     handleSubmit,
     control,
@@ -49,6 +50,10 @@ const NewRemark: React.FC = () => {
     other: 'その他の部屋',
     growingup: '成長の部屋',
     diary: '日記',
+  };
+
+  const handleRoomTypeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    navigate(`${location.pathname}?room=${event.target.value}`, { replace: true });
   };
 
   const submitRemark = async (data: RemarkFormData) => {
@@ -252,27 +257,27 @@ const NewRemark: React.FC = () => {
                     }}
                   >
                     <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                      <input type="radio" value="normal" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                      <input type="radio" value="normal" {...register('roomSelection', { onChange: handleRoomTypeChange })} style={{ marginRight: '6px' }} />
                       普通の部屋
                     </label>
                     <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                      <input type="radio" value="anxiety" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                      <input type="radio" value="anxiety" {...register('roomSelection', { onChange: handleRoomTypeChange })} style={{ marginRight: '6px' }} />
                       不安の部屋
                     </label>
                     <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                      <input type="radio" value="blackmail" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                      <input type="radio" value="blackmail" {...register('roomSelection', { onChange: handleRoomTypeChange })} style={{ marginRight: '6px' }} />
                       強迫の部屋
                     </label>
                     <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                      <input type="radio" value="other" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                      <input type="radio" value="other" {...register('roomSelection', { onChange: handleRoomTypeChange })} style={{ marginRight: '6px' }} />
                       その他の部屋
                     </label>
                     <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                      <input type="radio" value="growingup" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                      <input type="radio" value="growingup" {...register('roomSelection', { onChange: handleRoomTypeChange })} style={{ marginRight: '6px' }} />
                       成長の部屋
                     </label>
                     <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', fontSize: '14px' }}>
-                      <input type="radio" value="diary" {...register('roomSelection')} style={{ marginRight: '6px' }} />
+                      <input type="radio" value="diary" {...register('roomSelection', { onChange: handleRoomTypeChange })} style={{ marginRight: '6px' }} />
                       日記
                     </label>
                   </Box>

@@ -3,7 +3,7 @@ import './RemarkListSubHeader.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 type MenuLinkType = 'tree' | 'recent' | 'newarticle' | 'diary' | 'advice';
-type RoomType = 'normal' | 'anxiety' | 'blackmail' | 'other' | 'growingup' | 'diary';
+type RoomType = 'normal' | 'anxiety' | 'blackmail' | 'other' | 'growingup' | 'growth' | 'diary';
 
 const menuLinks: { key: MenuLinkType; label: string; href: string }[] = [
     { key: 'tree', label: 'ツリー', href: '/remarklist' },
@@ -32,17 +32,26 @@ const RemarkListSubHeader = () => {
         blackmail: 3,
         other: 4,
         growingup: 5,
+        growth: 5,
         diary: 6,
     };
 
     useEffect(() => {
+        const searchParams = new URLSearchParams(location.search);
+        const roomParam = searchParams.get('room');
+        const roomFromUrl = roomParam && Object.prototype.hasOwnProperty.call(indexMap, roomParam)
+            ? roomParam as RoomType
+            : null;
         const savedRoom = (localStorage.getItem('roomType') as RoomType) || 'normal';
         if (!localStorage.getItem('roomType')) {
             localStorage.setItem('roomType', 'normal');
         }
-        setActiveIndex(indexMap[savedRoom] ?? indexMap.normal);
+        const selectedRoom = roomFromUrl ?? savedRoom;
+        setActiveIndex(indexMap[selectedRoom] ?? indexMap.normal);
+        if (roomFromUrl) {
+            localStorage.setItem('roomType', roomFromUrl);
+        }
 
-        const searchParams = new URLSearchParams(location.search);
         const tabParam = searchParams.get('tab') as MenuLinkType | null;
         if (tabParam) {
             const tabIdx = menuLinks.findIndex((link) => link.key === tabParam);

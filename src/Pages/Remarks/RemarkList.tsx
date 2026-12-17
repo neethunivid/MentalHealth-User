@@ -224,7 +224,7 @@ const RemarkList = () => {
               <Grid className="info-container">
                 <Typography>{`• `}</Typography>
                 <Typography className="info-text">48時間以内の記事は</Typography>
-                <Typography className="info-text-red">new!</Typography><Typography className="info-text">で表示されます。</Typography>
+                <Typography className="info-text-red">new!</Typography><Typography className="info-text info-text-continuation">で表示されます。</Typography>
               </Grid>
               <Grid className="info-container">
                 <Typography>{`• `}</Typography>
