@@ -72,7 +72,7 @@
   .remark-no,
   .membername {
     color: black;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.4 !important;
     font-family: $font;
     font-weight: 400;
@@ -106,8 +106,7 @@
 }
 
 .remark-count-text {
-  font-size: 11px !important;
-  font-weight: 400 !important;
+ font-size: 10px !important;
 }
 
 .remark-icon-container {
@@ -202,6 +201,14 @@
   flex-direction: row;
   display: flex;
   font-size: 10px !important;
+
+  @media (max-width: 600px) {
+    flex-wrap: wrap;
+
+    .info-text-continuation {
+      flex: 0 0 100%;
+    }
+  }
 }
 
 .info {
