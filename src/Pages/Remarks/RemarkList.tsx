@@ -54,7 +54,6 @@ const RemarkList = () => {
       }
     }
     setExpandedRemark(null);
-    setCurrentPage(1);
     getRemarkList();
   }, [currentPage, roomType, activeMenuTab]);
 
@@ -247,21 +246,30 @@ const RemarkList = () => {
                   <Grid item xs={3} sm={2} className="remark-right">
                     {activeMenuTab === 'recent' ? (
                       <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item, true)}>
-                        <KeyboardArrowRightIcon className="remark-icon" />
+                        {item?.count > 0 ? (
+                          <KeyboardArrowDownIcon className="remark-icon" />
+                        ) : (
+                          <KeyboardArrowRightIcon className="remark-icon" />
+                        )}
                       </IconButton>
                     ) : (
                       <>
                         <Box className="remark-count">
                           <Typography className="remark-count-text">{item?.count}</Typography>
                         </Box>
-                        {item?.count === 0 ?
+                        {item?.count > 0 ? (
+                          <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item)} aria-expanded={expandedRemark === item.id} aria-label={expandedRemark === item.id ? '返信を閉じる' : '返信を表示'}>
+                            {expandedRemark === item.id ? (
+                              <KeyboardArrowRightIcon className="remark-icon" />
+                            ) : (
+                              <KeyboardArrowDownIcon className="remark-icon" />
+                            )}
+                          </IconButton>
+                        ) : (
                           <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item, true)}>
                             <KeyboardArrowRightIcon className="remark-icon" />
-                          </IconButton> :
-                          <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item)} aria-expanded={expandedRemark === item.id} aria-label={expandedRemark === item.id ? '返信を閉じる' : '返信を表示'}>
-                            {expandedRemark === item.id ? <KeyboardArrowDownIcon className="remark-icon" /> : <KeyboardArrowRightIcon className="remark-icon" />}
                           </IconButton>
-                        }
+                        )}
                       </>
                     )}
                   </Grid>
