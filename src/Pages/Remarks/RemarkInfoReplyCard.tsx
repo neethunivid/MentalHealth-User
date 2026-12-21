@@ -151,6 +151,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   };
 
   const onSubmitDiary = async (data: any) => {
+    let memberNo = localStorage.getItem("memberNo")
     if (isPreviewChecked) {
       onPreviewClick({ ...data, type: 6 }, id, remarkTitle);
     } else {
@@ -160,7 +161,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
         type: 6,
         title: data.textField,
         text: data.textarea,
-        memberId: memberId,
+        memberId: memberNo,
         remarkTitle: remarkTitle
       });
     }
