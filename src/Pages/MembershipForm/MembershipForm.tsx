@@ -423,7 +423,7 @@ const MembershipForm = () => {
             work_place: member.workplace ?? '',
             reference: member.howfound ?? '',
             email1: member.email_pc ?? '',
-            email2: member.email_mob || member.email_smart || '',
+            email2: member.email_mob || '',
             speech_title: member.speech_title ?? '',
             message: member.message ?? '',
             subscribeNewsletter: newsletterValue,

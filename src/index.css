@@ -1,7 +1,7 @@
 @font-face {
   font-family: "MPLUSRounded1c";
   src: url("/fonts/MPLUSRounded1c-Regular.woff2") format("woff2"),
-       url("/fonts/MPLUSRounded1c-Regular.woff") format("woff");
+    url("/fonts/MPLUSRounded1c-Regular.woff") format("woff");
   font-weight: 400;
   font-style: normal;
 }
@@ -9,13 +9,14 @@
 @font-face {
   font-family: "MPLUSRounded1c";
   src: url("/fonts/MPLUSRounded1c-Bold.woff2") format("woff2"),
-       url("/fonts/MPLUSRounded1c-Bold.woff") format("woff");
+    url("/fonts/MPLUSRounded1c-Bold.woff") format("woff");
   font-weight: 700;
   font-style: normal;
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Meiryo&family=Hiragino+Kaku+Gothic+Pro&family=MS+P+Gothic&family=Osaka&display=swap');
-body { 
+
+body {
   font-family: "MPLUSRounded1c", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif !important;
   color: #333333;
   font-size: 62.5%;
@@ -24,4 +25,13 @@ body {
   background-color: #ffffff;
 }
 
+ul.MuiMenu-list {
+  display: flex !important;
+  flex-direction: column !important;
+}
 
+li.MuiMenuItem-root {
+  display: flex !important;
+  width: 100% !important;
+  justify-content: flex-start !important;
+}
