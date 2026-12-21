@@ -58,6 +58,7 @@ const NewRemark: React.FC = () => {
 
   const submitRemark = async (data: RemarkFormData) => {
     const selectedRoom = data.roomSelection;
+    let memberNo = localStorage.getItem("memberNo")
     if (!selectedRoom || roomTypeMap[selectedRoom] === undefined) {
       setSubmissionError('送信先を選択して下さい。');
       return;
@@ -71,7 +72,7 @@ const NewRemark: React.FC = () => {
         type: result,
         title: data.title,
         text: data.text,
-        memberId: memberId,
+        memberId: memberNo,
       };
       const apiData = await apiClient.post("api/reply/remarks", requestData, {});
       if (apiData?.data?.code === 0 || apiData?.data?.error) {
