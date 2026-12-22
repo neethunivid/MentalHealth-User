@@ -26,9 +26,9 @@ interface RemarkInfoReplyCardProps {
 }
 
 /**
- * to handle the remark and its reply 
- * @param props 
- * @returns 
+ * to handle the remark and its reply
+ * @param props
+ * @returns
  */
 const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   const {
@@ -59,7 +59,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   const [isReplyContainerOpenStatus, setIsReplyContainerOpen] = useState(false);
   const [isAddDiaryContainerOpenStatus, setIsAddDiaryContainerOpen] = useState(false);
   const [isPreviewChecked, setIsPreviewChecked] = useState(false);
-  let memberId = localStorage.getItem("memberId");
+  let memberId = localStorage.getItem("memberNo");
   let memberName = localStorage.getItem("memberName")
   const navigate = useNavigate();
 
@@ -74,13 +74,13 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   };
   const numType = Number(type);
   const result = (numType >= 1 && numType <= 6)
-    ? numType
-    : (roomTypeMap[demo as string] ?? 1);
+      ? numType
+      : (roomTypeMap[demo as string] ?? 1);
 
   /**
-   * increment the depth by one 
-   * @param depth 
-   * @returns 
+   * increment the depth by one
+   * @param depth
+   * @returns
    */
   function incrementDepth(depth: any) {
 
@@ -126,10 +126,10 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
       console.error("Error sending Data:", error);
       const errData = error?.response?.data;
       const errMsg =
-        errData?.error ||
-        errData?.message ||
-        (typeof errData === 'string' ? errData : '') ||
-        error?.message;
+          errData?.error ||
+          errData?.message ||
+          (typeof errData === 'string' ? errData : '') ||
+          error?.message;
       showReplyErrorAlert(errMsg);
     }
   };
@@ -151,7 +151,6 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   };
 
   const onSubmitDiary = async (data: any) => {
-    let memberNo = localStorage.getItem("memberNo")
     if (isPreviewChecked) {
       onPreviewClick({ ...data, type: 6 }, id, remarkTitle);
     } else {
@@ -161,7 +160,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
         type: 6,
         title: data.textField,
         text: data.textarea,
-        memberId: memberNo,
+        memberId: memberId,
         remarkTitle: remarkTitle
       });
     }
@@ -170,265 +169,265 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setIsPreviewChecked(e.target.checked);
   };
-  //reset the form field 
+  //reset the form field
   const handleReset = async (data: any) => {
     reset();
 
   };
   return (
-    <>
-      <Box ref={ref} sx={{ border: '1px solid #e0e0e0', padding: 2 }}>
-        <div className="content-card">
-          <div className="row-left">
-            <div className="row-image">
-              <img src={(() => {
-                if (!image) return image;
-                // Numeric icon (e.g. "5") → "images/icon5.png"
-                if (/^\d+$/.test(image)) return `images/icon${image}.png`;
-                // Already a full/absolute URL or path
-                if (image.startsWith('blob:') || image.startsWith('http') || image.startsWith('/') || image.startsWith('data:')) return image;
-                // Legacy format e.g. "icon4.png" → "images/icon4.png"
-                return `images/${image}`;
-              })()} alt="Profile" />
+      <>
+        <Box ref={ref} sx={{ border: '1px solid #e0e0e0', padding: 2 }}>
+          <div className="content-card">
+            <div className="row-left">
+              <div className="row-image">
+                <img src={(() => {
+                  if (!image) return image;
+                  // Numeric icon (e.g. "5") → "images/icon5.png"
+                  if (/^\d+$/.test(image)) return `images/icon${image}.png`;
+                  // Already a full/absolute URL or path
+                  if (image.startsWith('blob:') || image.startsWith('http') || image.startsWith('/') || image.startsWith('data:')) return image;
+                  // Legacy format e.g. "icon4.png" → "images/icon4.png"
+                  return `images/${image}`;
+                })()} alt="Profile" />
+              </div>
+              <Typography className='name'>{cardMemberId != null && cardMemberId !== '' ? cardMemberId : name}</Typography>
             </div>
-            <Typography className='name'>{cardMemberId != null && cardMemberId !== '' ? cardMemberId : name}</Typography>
-          </div>
-          <div className="row-right">
-            <Typography className='remark-title'>{remarkTitle}</Typography>
-            <Typography className='date'>{`${DateConversion(date)} ${remarkNo}`}</Typography>
+            <div className="row-right">
+              <Typography className='remark-title'>{remarkTitle}</Typography>
+              <Typography className='date'>{`${DateConversion(date)} ${remarkNo}`}</Typography>
 
+            </div>
           </div>
-        </div>
-        <Divider className="remark-divider" />
-        <Grid>
-          <Typography className='remark-text'>{remarkText}</Typography>
-        </Grid>
-      </Box>
+          <Divider className="remark-divider" />
+          <Grid>
+            <Typography className='remark-text'>{remarkText}</Typography>
+          </Grid>
+        </Box>
 
-      <Grid className="btn-container">
-        {(result === 6) && (
+        <Grid className="btn-container">
+          {(result === 6) && (
+              <button
+                  className="followbtn"
+                  onClick={() => {
+                    if (onToggleAddDiary) {
+                      onToggleAddDiary();
+                    } else {
+                      setIsAddDiaryContainerOpen((prev) => !prev);
+                    }
+                  }}
+              >
+                日記を追加
+              </button>
+          )}
           <button
-            className="followbtn"
-            onClick={() => {
-              if (onToggleAddDiary) {
-                onToggleAddDiary();
-              } else {
-                setIsAddDiaryContainerOpen((prev) => !prev);
-              }
-            }}
+              className="followbtn"
+              onClick={onToggle}
           >
-            日記を追加
+            フォロー発言
           </button>
+        </Grid>
+
+        {(isReplyContainerOpenStatus) && (
+            <>
+              <Grid className="heading-container">
+                <Typography className="heading">フォロー発言</Typography>
+              </Grid>
+              <Grid className="remark_container">
+                <div className="content-card">
+                  <div className="row-left">
+                    <Typography className='member-label'>発言者</Typography>
+                  </div>
+                  <Grid className="textbox-right">
+                    <Typography className='remark-text'>{localStorage.getItem("memberId")}</Typography>
+                  </Grid>
+                </div>
+                <Divider className="remark-divider" />
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  <Grid className="content-card" marginTop={4}>
+                    <Grid className="row-left">
+                      <Typography className='member-label'>タイトル</Typography>
+                    </Grid>
+                    <Grid className="textbox-right">
+                      <Controller
+                          name="textField"
+                          control={control}
+                          defaultValue={depthvalue}
+                          rules={{ required: 'This field is required' }}
+                          render={({ field }) => (
+                              <TextField
+                                  {...field}
+                                  variant="outlined"
+                                  sx={{
+                                    width: '90%',
+                                    '& .MuiInputBase-root': {
+                                      height: '40px',
+                                      fontSize: '14px',
+                                    },
+                                    '& .MuiOutlinedInput-input': {
+                                      padding: '0 14px',
+                                    }
+                                  }}
+                              />
+                          )}
+                      />
+                    </Grid>
+                  </Grid>
+
+                  <Grid className="content-card">
+                    <Grid className="row-left">
+                      <Typography className='member-label'>発言内容</Typography>
+                    </Grid>
+                    <Grid className="textbox-right">
+                      <Controller
+                          name="textarea"
+                          control={control}
+                          defaultValue={textareaValue}
+                          rules={{ required: 'This field is required' }}
+                          render={({ field }) => (
+                              <TextField
+                                  {...field}
+                                  variant="outlined"
+                                  sx={{
+                                    width: '90%', '& .MuiInputBase-root': {
+
+                                      fontSize: '14px',
+                                    },
+                                    '& .MuiOutlinedInput-input': {
+                                      padding: '0 14px',
+                                    }
+                                  }}
+                                  multiline
+                                  rows={4}
+                              />
+                          )}
+                      />
+                    </Grid>
+                  </Grid>
+
+                  <Grid container className="submitbtn-container">
+                    <button type="submit" className='submitbtn'>
+                      送信
+                    </button>
+                    <button type="reset" className='submitbtn' onClick={handleReset}>
+                      リセット
+                    </button>
+
+                  </Grid>
+                  <Grid container className="submitbtn-container">
+                    <Grid className='previewbtn-container'>
+                      <Checkbox
+                          onChange={handleCheckboxChange}
+                          inputProps={{ 'aria-label': 'preview checkbox' }}
+                          style={{ padding: 0, marginRight: 4 }}
+                      />
+                      <Typography className='previewtext'>プレビュー（確認)</Typography>
+                    </Grid>
+                  </Grid>
+                </form>
+              </Grid>
+            </>
         )}
-        <button
-          className="followbtn"
-          onClick={onToggle}
-        >
-          フォロー発言
-        </button>
-      </Grid>
-
-      {(isReplyContainerOpenStatus) && (
-        <>
-          <Grid className="heading-container">
-            <Typography className="heading">フォロー発言</Typography>
-          </Grid>
-          <Grid className="remark_container">
-            <div className="content-card">
-              <div className="row-left">
-                <Typography className='member-label'>発言者</Typography>
-              </div>
-              <Grid className="textbox-right">
-                <Typography className='remark-text'>{localStorage.getItem("memberId")}</Typography>
+        {(isAddDiaryContainerOpenStatus) && (
+            <>
+              <Grid className="heading-container">
+                <Typography className="heading">日記を追加する</Typography>
               </Grid>
-            </div>
-            <Divider className="remark-divider" />
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <Grid className="content-card" marginTop={4}>
-                <Grid className="row-left">
-                  <Typography className='member-label'>タイトル</Typography>
-                </Grid>
-                <Grid className="textbox-right">
-                  <Controller
-                    name="textField"
-                    control={control}
-                    defaultValue={depthvalue}
-                    rules={{ required: 'This field is required' }}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        variant="outlined"
-                        sx={{
-                          width: '90%',
-                          '& .MuiInputBase-root': {
-                            height: '40px',
-                            fontSize: '14px',
-                          },
-                          '& .MuiOutlinedInput-input': {
-                            padding: '0 14px',
-                          }
-                        }}
+              <Grid className="remark_container">
+                <div className="content-card">
+                  <div className="row-left">
+                    <Typography className='member-label'>発言者</Typography>
+                  </div>
+                  <Grid className="textbox-right">
+                    <Typography className='remark-text'>{localStorage.getItem("memberId")}</Typography>
+                  </Grid>
+                </div>
+                <Divider className="remark-divider" />
+                <form onSubmit={handleSubmit(onSubmitDiary)}>
+                  <Grid className="content-card" marginTop={4}>
+                    <Grid className="row-left">
+                      <Typography className='member-label'>タイトル（日記）</Typography>
+                    </Grid>
+                    <Grid className="textbox-right">
+                      <Controller
+                          name="textField"
+                          control={control}
+                          defaultValue=""
+                          rules={{ required: 'This field is required' }}
+                          render={({ field }) => (
+                              <TextField
+                                  {...field}
+                                  variant="outlined"
+                                  sx={{
+                                    width: '90%',
+                                    '& .MuiInputBase-root': {
+                                      height: '40px',
+                                      fontSize: '14px',
+                                    },
+                                    '& .MuiOutlinedInput-input': {
+                                      padding: '0 14px',
+                                    }
+                                  }}
+                              />
+                          )}
                       />
-                    )}
-                  />
-                </Grid>
-              </Grid>
+                    </Grid>
+                  </Grid>
 
-              <Grid className="content-card">
-                <Grid className="row-left">
-                  <Typography className='member-label'>発言内容</Typography>
-                </Grid>
-                <Grid className="textbox-right">
-                  <Controller
-                    name="textarea"
-                    control={control}
-                    defaultValue={textareaValue}
-                    rules={{ required: 'This field is required' }}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        variant="outlined"
-                        sx={{
-                          width: '90%', '& .MuiInputBase-root': {
+                  <Grid className="content-card">
+                    <Grid className="row-left">
+                      <Typography className='member-label'>発言内容</Typography>
+                    </Grid>
+                    <Grid className="textbox-right">
+                      <Controller
+                          name="textarea"
+                          control={control}
+                          defaultValue={textareaValue}
+                          rules={{ required: 'This field is required' }}
+                          render={({ field }) => (
+                              <TextField
+                                  {...field}
+                                  variant="outlined"
+                                  sx={{
+                                    width: '90%', '& .MuiInputBase-root': {
 
-                            fontSize: '14px',
-                          },
-                          '& .MuiOutlinedInput-input': {
-                            padding: '0 14px',
-                          }
-                        }}
-                        multiline
-                        rows={4}
+                                      fontSize: '14px',
+                                    },
+                                    '& .MuiOutlinedInput-input': {
+                                      padding: '0 14px',
+                                    }
+                                  }}
+                                  multiline
+                                  rows={4}
+                              />
+                          )}
                       />
-                    )}
-                  />
-                </Grid>
-              </Grid>
+                    </Grid>
+                  </Grid>
 
-              <Grid container className="submitbtn-container">
-                <button type="submit" className='submitbtn'>
-                  送信
-                </button>
-                <button type="reset" className='submitbtn' onClick={handleReset}>
-                  リセット
-                </button>
+                  <Grid container className="submitbtn-container">
+                    <button type="submit" className='submitbtn'>
+                      送信
+                    </button>
+                    <button type="reset" className='submitbtn' onClick={handleReset}>
+                      リセット
+                    </button>
 
-              </Grid>
-              <Grid container className="submitbtn-container">
-                <Grid className='previewbtn-container'>
-                  <Checkbox
-                    onChange={handleCheckboxChange}
-                    inputProps={{ 'aria-label': 'preview checkbox' }}
-                    style={{ padding: 0, marginRight: 4 }}
-                  />
-                  <Typography className='previewtext'>プレビュー（確認)</Typography>
-                </Grid>
-              </Grid>
-            </form>
-          </Grid>
-        </>
-      )}
-      {(isAddDiaryContainerOpenStatus) && (
-        <>
-          <Grid className="heading-container">
-            <Typography className="heading">日記を追加する</Typography>
-          </Grid>
-          <Grid className="remark_container">
-            <div className="content-card">
-              <div className="row-left">
-                <Typography className='member-label'>発言者</Typography>
-              </div>
-              <Grid className="textbox-right">
-                <Typography className='remark-text'>{memberId}</Typography>
-              </Grid>
-            </div>
-            <Divider className="remark-divider" />
-            <form onSubmit={handleSubmit(onSubmitDiary)}>
-              <Grid className="content-card" marginTop={4}>
-                <Grid className="row-left">
-                  <Typography className='member-label'>タイトル（日記）</Typography>
-                </Grid>
-                <Grid className="textbox-right">
-                  <Controller
-                    name="textField"
-                    control={control}
-                    defaultValue=""
-                    rules={{ required: 'This field is required' }}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        variant="outlined"
-                        sx={{
-                          width: '90%',
-                          '& .MuiInputBase-root': {
-                            height: '40px',
-                            fontSize: '14px',
-                          },
-                          '& .MuiOutlinedInput-input': {
-                            padding: '0 14px',
-                          }
-                        }}
+                  </Grid>
+                  <Grid container className="submitbtn-container">
+                    <Grid className='previewbtn-container'>
+                      <Checkbox
+                          onChange={handleCheckboxChange}
+                          inputProps={{ 'aria-label': 'preview checkbox' }}
+                          style={{ padding: 0, marginRight: 4 }}
                       />
-                    )}
-                  />
-                </Grid>
+                      <Typography className='previewtext'>プレビュー（確認)</Typography>
+                    </Grid>
+                  </Grid>
+                </form>
               </Grid>
-
-              <Grid className="content-card">
-                <Grid className="row-left">
-                  <Typography className='member-label'>発言内容</Typography>
-                </Grid>
-                <Grid className="textbox-right">
-                  <Controller
-                    name="textarea"
-                    control={control}
-                    defaultValue={textareaValue}
-                    rules={{ required: 'This field is required' }}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        variant="outlined"
-                        sx={{
-                          width: '90%', '& .MuiInputBase-root': {
-
-                            fontSize: '14px',
-                          },
-                          '& .MuiOutlinedInput-input': {
-                            padding: '0 14px',
-                          }
-                        }}
-                        multiline
-                        rows={4}
-                      />
-                    )}
-                  />
-                </Grid>
-              </Grid>
-
-              <Grid container className="submitbtn-container">
-                <button type="submit" className='submitbtn'>
-                  送信
-                </button>
-                <button type="reset" className='submitbtn' onClick={handleReset}>
-                  リセット
-                </button>
-
-              </Grid>
-              <Grid container className="submitbtn-container">
-                <Grid className='previewbtn-container'>
-                  <Checkbox
-                    onChange={handleCheckboxChange}
-                    inputProps={{ 'aria-label': 'preview checkbox' }}
-                    style={{ padding: 0, marginRight: 4 }}
-                  />
-                  <Typography className='previewtext'>プレビュー（確認)</Typography>
-                </Grid>
-              </Grid>
-            </form>
-          </Grid>
-        </>
-      )}
-    </>
+            </>
+        )}
+      </>
   );
 }
 
