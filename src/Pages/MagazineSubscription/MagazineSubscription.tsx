@@ -66,7 +66,13 @@ const MagazineSubscription: React.FC = () => {
     }
   };
 
-
+  const handleReset = () => {
+    resetSubscribe({
+      name: '',
+      pc_email_address: '',
+      mobile_email_address: '',
+    });
+  };
 
   return (
     <Box
@@ -154,6 +160,10 @@ const MagazineSubscription: React.FC = () => {
             <form
               id="subscription-form"
               onSubmit={handleSubscribeSubmit(subscribeMagazine)}
+              onReset={(event) => {
+                event.preventDefault();
+                handleReset();
+              }}
             >
               {/* Field 1: Name */}
               <Box sx={{ mb: 3.5 }}>
@@ -220,7 +230,7 @@ const MagazineSubscription: React.FC = () => {
                     fontSize: '1.15rem',
                   }}
                 >
-                  2. メールアドレス（PC用） <span style={{ color: '#d32f2f' }}>*</span>
+                  2. メールアドレス（PC又は携帯） <span style={{ color: '#d32f2f' }}>*</span>
                 </Typography>
                 <Controller
                   name="pc_email_address"
@@ -234,47 +244,6 @@ const MagazineSubscription: React.FC = () => {
                       required
                       variant="outlined"
                       id="subscription-form-pc-email"
-                      sx={{
-                        backgroundColor: '#ffffff',
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: '8px',
-                          minHeight: '50px',
-                          fontSize: '1.05rem',
-                        },
-                        '& .MuiOutlinedInput-input': {
-                          padding: '12px 16px',
-                        },
-                      }}
-                    />
-                  )}
-                />
-              </Box>
-
-              {/* Field 3: Mobile Email */}
-              <Box sx={{ mb: 4 }}>
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontWeight: 'bold',
-                    color: '#222222',
-                    mb: 1,
-                    fontSize: '1.15rem',
-                  }}
-                >
-                  3. メールアドレス（携帯用） <span style={{ color: '#d32f2f' }}>*</span>
-                </Typography>
-                <Controller
-                  name="mobile_email_address"
-                  control={subscribeControl}
-                  rules={{ required: true }}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="email"
-                      fullWidth
-                      required
-                      variant="outlined"
-                      id="subscription-form-mobile-email"
                       sx={{
                         backgroundColor: '#ffffff',
                         '& .MuiOutlinedInput-root': {
@@ -328,6 +297,22 @@ const MagazineSubscription: React.FC = () => {
                   }}
                 >
                   登録する
+                </Button>
+                <Button
+                  type="reset"
+                  variant="outlined"
+                  sx={{
+                    ml: 2,
+                    px: 6,
+                    py: 1.4,
+                    borderRadius: '28px',
+                    fontSize: '1.15rem',
+                    fontWeight: 'bold',
+                    textTransform: 'none',
+                    minWidth: '220px',
+                  }}
+                >
+                  リセット
                 </Button>
               </Box>
             </form>
@@ -391,4 +376,3 @@ const MagazineSubscription: React.FC = () => {
 };
 
 export default MagazineSubscription;
-
