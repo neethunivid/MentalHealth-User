@@ -12,6 +12,7 @@ interface DataItem {
   id: number;
   title: string;
   depth?: string;
+  memberId?:string;
 }
 
 interface TreeNode {
@@ -105,6 +106,7 @@ const TreeView = ({ value,id, onNodeClick }: any) => {
             <Typography className="titles">
               {node.item?.title}   
             </Typography>
+            <Typography className="membername">{`By ${node.item?.memberId}`}</Typography>
             <Typography className="date">{DateConversion(node.item?.date)}</Typography>
             <Typography className="remark-no">{node.item?.remarkNo}</Typography>
             {isWithin48Hours(node.item?.date) && <Typography className="info-text-red">new!</Typography>}
