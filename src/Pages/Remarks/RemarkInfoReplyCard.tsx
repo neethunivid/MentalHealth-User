@@ -338,7 +338,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
                 <Typography className='member-label'>発言者</Typography>
               </div>
               <Grid className="textbox-right">
-                <Typography className='remark-text'>{memberName}</Typography>
+                <Typography className='remark-text'>{localStorage.getItem("memberId")}</Typography>
               </Grid>
             </div>
             <Divider className="remark-divider" />

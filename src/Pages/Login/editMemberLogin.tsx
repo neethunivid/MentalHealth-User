@@ -28,7 +28,7 @@ const EditMemberLogin = () => {
         }));
     };
 
-    
+
 
     const onSubmit = async (data: any) => {
         if (data.id === undefined || data.id === "") {
@@ -66,7 +66,7 @@ const EditMemberLogin = () => {
                 localStorage.setItem('memberNo', apiData.data.data.user.id);
                 localStorage.setItem('memberName', apiData.data.data.user.name);
                 apiClient.setToken(apiData.data.data.token);
-                navigate('/membershipform');
+                window.location.href = '/membershipform';
             }
         } catch (error) {
             //console.error("Login Failed : ", error)
