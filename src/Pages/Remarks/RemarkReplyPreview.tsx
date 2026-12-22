@@ -78,7 +78,7 @@ function PreviewComponent({ onReturnClick, data, remarktitle, selectedRemarkRepl
               <Typography className='member-label'>発言者</Typography>
             </Grid>
             <Grid className="textbox-right">
-              <Typography className='remark-text'>{memberName}</Typography>
+              <Typography className='remark-text'>{localStorage.getItem("memberId")}</Typography>
             </Grid>
           </Grid>
           <Divider className="remark-divider" />

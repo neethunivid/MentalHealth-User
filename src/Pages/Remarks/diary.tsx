@@ -317,7 +317,16 @@ const Diary: React.FC = () => {
                 </Grid>
                 <Grid item xs={3} sm={2} className="remark-right">
                   <Box className="remark-count">
-                    <Typography className="remark-count-text">{item?.count}</Typography>
+                    <Typography
+                      className="remark-count-text"
+                      sx={{
+                        color: isWithin48Hours(item?.date) ? 'red' : '#d32f2f',
+                        fontWeight: isWithin48Hours(item?.date) ? '900 !important' : undefined,
+                        WebkitTextStroke: isWithin48Hours(item?.date) ? '0.35px currentColor' : undefined,
+                      }}
+                    >
+                      {item?.count}
+                    </Typography>
                   </Box>
                   {item?.count === 0 ?
                     <IconButton className="remark-icon-container" onClick={() => toggleExpandRemark(item, true)}>
