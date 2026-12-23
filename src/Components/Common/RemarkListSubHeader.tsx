@@ -77,6 +77,8 @@ const RemarkListSubHeader = () => {
         console.log("clicked", roomType);
         const index = indexMap[roomType]; // Get index based on room type
         localStorage.setItem('roomType', roomType); // Store room type in local storage
+        sessionStorage.removeItem('openRemarkId');
+        sessionStorage.removeItem('openedPageNo');
         setActiveIndex(index);
         //setIsMenuOpen(false); // Hide the menu sub-row after selection
         const activeKey = menuLinks[activeMenuIndex]?.key;
