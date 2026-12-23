@@ -162,8 +162,8 @@ const MembershipForm = () => {
         else if (data.namek === undefined && data.namek1 === undefined) {
             alert("ふりがなを入力してください。");
         }
-        else if (!(/^[A-Za-z0-9]{4,15}$/.test(data.memberId || ''))) {
-            alert("希望IDは4～15字の英数大小文字で入力してください。");
+        else if (!(/^[A-Za-z0-9-]{4,15}$/.test(data.memberId || ''))) {
+            alert("希望IDは4～15字の英数大小文字とハイフンで入力してください。");
         }
         else if (!/^(?=.*[A-Z]).{6,15}$/.test(data.password)) {
             alert("パスワードは6字から15字以内の英数字で、1つ以上の大文字を含めてください。");
