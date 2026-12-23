@@ -17,7 +17,10 @@ import RemarksLayout from "./RemarksLayout";
  */
 const RemarkList = () => {
   const [remarkList, setRemarkList] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(() => {
+    const openedPageNo = Number(sessionStorage.getItem('openedPageNo'));
+    return Number.isInteger(openedPageNo) && openedPageNo > 0 ? openedPageNo : 1;
+  });
   const [expandedRemark, setExpandedRemark] = useState<string | null>(null);
   const [remarkdata, setRemarkTreData] = useState<any>();
   const navigate = useNavigate();
@@ -98,6 +101,15 @@ const RemarkList = () => {
           setCount(apiData.data.count);
           setTotalPages(Math.ceil(apiData.data.count / resultsPerPage));
         }
+
+        const openedRemark = sessionStorage.getItem('openRemarkId');
+        const pageNo = sessionStorage.getItem('openedPageNo')
+        if(pageNo) {
+          setCurrentPage(Number(pageNo))
+        }
+        if(openedRemark){
+          toggleExpandRemark({ id: Number(openedRemark)})
+        }
       }
     } catch (error) {
       console.error("Error sending Data:", error);
@@ -110,6 +122,7 @@ const RemarkList = () => {
    */
   const handlePageChange = (pageNumber: any) => {
     setCurrentPage(pageNumber);
+    sessionStorage.setItem('openedPageNo', String(pageNumber));
   };
 
   /**
@@ -127,12 +140,16 @@ const RemarkList = () => {
 
       SetLoaded(false)
       setExpandedRemark(item.id);
+      sessionStorage.setItem('openRemarkId', String(item.id));
+      sessionStorage.setItem('openedPageNo', String(currentPage));
+
       try {
 
         apiData = await apiClient.get(`api/reply/children/${item.id}`, {});
         if (apiData && apiData.data && apiData.data.data) {
           SetLoaded(true)
           setRemarkTreData(apiData.data.data);
+
         }
       } catch (error) {
         console.error("Error sending Data:", error);
