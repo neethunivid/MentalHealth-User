@@ -271,6 +271,15 @@ const Diary: React.FC = () => {
     }
   };
 
+  const hasRecentActivity = (item: any): boolean => {
+    if (isWithin48Hours(item?.date)) return true;
+    if (isWithin48Hours(item?.latestReplyDate)) return true;
+    if (expandedRemark === item?.id && Array.isArray(remarkdata)) {
+      return remarkdata.some((child: any) => isWithin48Hours(child?.date));
+    }
+    return false;
+  };
+
   return (
     <RemarksLayout>
       <Grid className="container-remarkdetails">
@@ -319,11 +328,7 @@ const Diary: React.FC = () => {
                   <Box className="remark-count">
                     <Typography
                       className="remark-count-text"
-                      sx={{
-                        color: isWithin48Hours(item?.date) ? 'red' : '#d32f2f',
-                        fontWeight: isWithin48Hours(item?.date) ? '900 !important' : undefined,
-                        WebkitTextStroke: isWithin48Hours(item?.date) ? '0.35px currentColor' : undefined,
-                      }}
+                      style={hasRecentActivity(item) ? { color: 'red', fontWeight: 'bold' } : undefined}
                     >
                       {item?.count}
                     </Typography>
