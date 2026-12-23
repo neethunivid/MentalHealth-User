@@ -170,9 +170,12 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
     setIsPreviewChecked(e.target.checked);
   };
   //reset the form field 
-  const handleReset = async (data: any) => {
-    reset();
-
+  const handleReset = () => {
+    reset({
+      textField: isAddDiaryContainerOpenStatus ? '' : depthvalue ?? '',
+      textarea: '',
+    });
+    setIsPreviewChecked(false);
   };
   return (
     <>
@@ -308,7 +311,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
                 <button type="submit" className='submitbtn'>
                   送信
                 </button>
-                <button type="reset" className='submitbtn' onClick={handleReset}>
+                <button type="button" className='submitbtn' onClick={handleReset}>
                   リセット
                 </button>
 
@@ -408,7 +411,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
                 <button type="submit" className='submitbtn'>
                   送信
                 </button>
-                <button type="reset" className='submitbtn' onClick={handleReset}>
+                <button type="button" className='submitbtn' onClick={handleReset}>
                   リセット
                 </button>
 
