@@ -252,6 +252,16 @@ const RemarkList = () => {
     return date >= fortyEightHoursAgo && date <= now;
   };
 
+  const hasRecentActivity = (item: any): boolean => {
+    if (isWithin48Hours(item?.date)) return true;
+    if (isWithin48Hours(item?.latestReplyDate)) return true;
+    const loadedChildren = childrenByRemarkId[item?.id] || (expandedRemark === item?.id ? remarkdata : null);
+    if (Array.isArray(loadedChildren) && loadedChildren.some((child: any) => isWithin48Hours(child?.date))) {
+      return true;
+    }
+    return false;
+  };
+
   const roomThemeClass = `bbs-theme bbs-theme--${roomType}`;
 
   return (
@@ -297,7 +307,7 @@ const RemarkList = () => {
                         <Box className="remark-count">
                           <Typography
                             className="remark-count-text"
-                            style={isWithin48Hours(item?.date) ? { color: 'red', fontWeight: 'bold' } : undefined}
+                            style={hasRecentActivity(item) ? { color: 'red', fontWeight: 'bold' } : undefined}
                           >
                             {item?.count}
                           </Typography>
