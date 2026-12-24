@@ -17,6 +17,7 @@ interface RemarkInfoReplyCardProps {
   depth: string;
   onPreviewClick: (data: any, id: number, remarkTitle: string) => void;
   textareaValue?: any;
+  replyTitleValue?: string | null;
   onToggle: () => void;
   onToggleAddDiary?: () => void;
   id: number;
@@ -44,6 +45,7 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
     depth,
     onPreviewClick,
     textareaValue,
+    replyTitleValue,
     onToggle,
     onToggleAddDiary,
     id,
@@ -97,6 +99,15 @@ const RemarkInfoReplyCard: React.FC<RemarkInfoReplyCardProps> = (props) => {
     setIsReplyContainerOpen(Boolean(isReplyContainerOpen));
     setIsAddDiaryContainerOpen(Boolean(isAddDiaryContainerOpen));
   }, [isReplyContainerOpen, isAddDiaryContainerOpen, depth]);
+
+  useEffect(() => {
+    if (replyTitleValue != null) {
+      reset({
+        textField: replyTitleValue,
+        textarea: textareaValue ?? '',
+      });
+    }
+  }, [replyTitleValue, reset, textareaValue]);
 
 
 

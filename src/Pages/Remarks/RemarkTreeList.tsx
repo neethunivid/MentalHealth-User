@@ -23,6 +23,7 @@ function RemarkTreeList() {
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
   const [previewData, setPreviewData] = useState(null);
   const [textareaValue, setTextAreaValue] = useState(null);
+  const [replyTitleValue, setReplyTitleValue] = useState<string | null>(null);
   const [selectedRemarkReply, setSelectedRemarkReply] = useState(null);
   const [remarktitle, setRemarkTitle] = useState(null);
 
@@ -41,6 +42,7 @@ function RemarkTreeList() {
 
     setPreviewData(data);
     setRemarkTitle(remarkTitle);
+    setReplyTitleValue(data.textField);
     setTextAreaValue(data.textarea);
     setIsPreviewVisible(true);
     setSelectedRemarkReply(id)
@@ -98,6 +100,7 @@ function RemarkTreeList() {
               isAddDiaryContainerOpen={expandedDiaryContainer === String(node.item.id)}
               onToggleAddDiary={() => handleToggleAddDiarycard(node.item.id)}
               onPreviewClick={handlePreviewClick}
+              replyTitleValue={selectedRemarkReply === node.item.id ? replyTitleValue : null}
               textareaValue={selectedRemarkReply ? node.item.id === selectedRemarkReply ? textareaValue : '' : ""}
               id={node.item.id}
               parentId={node.item.remarks}
@@ -149,6 +152,7 @@ function RemarkTreeList() {
                   isAddDiaryContainerOpen={expandedDiaryContainer === String(expandedRemarkData.id)}
                   onToggleAddDiary={() => handleToggleAddDiarycard(expandedRemarkData.id)}
                   onPreviewClick={handlePreviewClick}
+                  replyTitleValue={selectedRemarkReply === expandedRemarkData.id ? replyTitleValue : null}
                   textareaValue={selectedRemarkReply ? expandedRemarkData.id === selectedRemarkReply ? textareaValue : '' : ""}
                   id={expandedRemarkData.id}
                   parentId={expandedRemarkData.remarks}
