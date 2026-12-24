@@ -25,6 +25,7 @@ function NewArticles() {
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
   const [previewData, setPreviewData] = useState<any>(null);
   const [textareaValue, setTextAreaValue] = useState<any>(null);
+  const [replyTitleValue, setReplyTitleValue] = useState<string | null>(null);
   const [selectedRemarkReply, setSelectedRemarkReply] = useState<any>(null);
   const [remarktitle, setRemarkTitle] = useState<any>(null);
   const [latestRemarks, setLatestRemarks] = useState<any[]>([]);
@@ -169,6 +170,7 @@ function NewArticles() {
   const handlePreviewClick = (data: any, id: any, remarkTitle: any) => {
     setPreviewData(data);
     setRemarkTitle(remarkTitle);
+    setReplyTitleValue(data.textField);
     setTextAreaValue(data.textarea);
     setIsPreviewVisible(true);
     setSelectedRemarkReply(id);
@@ -294,6 +296,9 @@ function NewArticles() {
                           isAddDiaryContainerOpen={expandedDiaryContainer === String(item.id)}
                           onToggleAddDiary={() => handleToggleAddDiarycard(item.id)}
                           onPreviewClick={handlePreviewClick}
+                          replyTitleValue={
+                            selectedRemarkReply === item.id ? replyTitleValue : null
+                          }
                           textareaValue={
                             selectedRemarkReply && item.id === selectedRemarkReply
                               ? textareaValue

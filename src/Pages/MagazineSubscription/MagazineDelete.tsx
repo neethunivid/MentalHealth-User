@@ -41,30 +41,36 @@ const MagazineDelete: React.FC = () => {
    * Method used to unsubscribe mail magazine
    */
   const unsubscribeMagazine = async (data: any) => {
-    if (!data.pc_email && !data.mobile_email) {
+    const pcEmail = data.pc_email?.trim() || '';
+    const mobileEmail = data.mobile_email?.trim() || '';
+
+    if (!pcEmail && !mobileEmail) {
       alert('PC用または携帯用のメールアドレスを入力してください。');
       return;
     }
 
     try {
-      const DataRequest = {
-        email: data.pc_email || '',
-        emailMob: data.mobile_email || '',
-      };
+      const emailCandidates = [
+        ...(pcEmail ? [{ email: pcEmail, emailMob: '' }] : []),
+        ...(mobileEmail ? [{ email: '', emailMob: mobileEmail }] : []),
+      ];
 
-      const details = await apiClient.post('api/magadd/getMagid', DataRequest);
-
-      if (!details?.data?.data || details?.data?.data === 0) {
-        alert('サブスクリプションが見つかりません');
-      } else {
-        const apiData = await apiClient.delete(
-          'api/magadd/delete/' + details.data.data
-        );
-        if (apiData) {
-          alert('メールマガジンを退会しました。');
-          reset();
+      for (const candidate of emailCandidates) {
+        const details = await apiClient.post('api/magadd/getMagid', candidate);
+        const id = details?.data?.data;
+        if (!id || id === 0) {
+          continue;
         }
+
+        await apiClient.delete(`api/magadd/delete/${id}`, {
+          params: { email: candidate.email || candidate.emailMob },
+        });
+        alert('メールマガジンを退会しました。');
+        reset();
+        return;
       }
+
+      alert('サブスクリプションが見つかりません');
     } catch (error) {
       console.error('Unsubscription Failed: ', error);
       alert('エラーが発生しました。もう一度お試しください。');
