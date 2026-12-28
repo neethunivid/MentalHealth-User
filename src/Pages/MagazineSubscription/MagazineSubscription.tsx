@@ -52,7 +52,7 @@ const MagazineSubscription: React.FC = () => {
 
         const details = await apiClient.post('api/magadd/checkEmail', DataRequest);
         if (details.data.data !== null) {
-          alert('アクティブなサブスクリプションがあります');
+          alert('その名前又はメールアドレスは登録済みです');
         } else {
           const apiData = await apiClient.post('api/magadd/add', DataRequest);
           if (apiData) {
