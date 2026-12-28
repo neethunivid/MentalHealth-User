@@ -29,6 +29,7 @@ const MembershipForm = () => {
     const [professionData, setProfessionData] = useState<any>([])
     const [professionIndex, setProfessionIndex] = useState("1");
     const [isEdit, setIsEdit] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const {
         register,
         handleSubmit,
@@ -253,6 +254,8 @@ const MembershipForm = () => {
      */
 
     const handleSendData = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
         try {
             // Get the latest values from React Hook Form
             const updatedData = getValues();
@@ -335,6 +338,8 @@ const MembershipForm = () => {
             } else {
                 alert("送信に失敗しました。時間をおいて再度お試しください。");
             }
+        } finally {
+            setIsSubmitting(false);
         }
     }
     useEffect(() => {
@@ -1157,10 +1162,10 @@ const MembershipForm = () => {
                                     </Grid>
                                     <Grid item container spacing={2} className="form-save-container-button" marginTop={1}>
                                         <Grid item>
-                                            <Button variant="contained" id="membership-form-save-button" className="form-save-container-submit-button" type="submit" onClick={handleSendData}>送信</Button>
+                                            <Button variant="contained" id="membership-form-save-button" className="form-save-container-submit-button" type="submit" disabled={isSubmitting} onClick={handleSendData}>{isSubmitting ? '送信中...' : '送信'}</Button>
                                         </Grid>
                                         <Grid item>
-                                            <Button variant="contained" id="membership-form-back-button" className="form-save-container-back-button" onClick={handleEditData}>戻る</Button>
+                                            <Button variant="contained" id="membership-form-back-button" className="form-save-container-back-button" disabled={isSubmitting} onClick={handleEditData}>戻る</Button>
                                         </Grid>
                                     </Grid>
                                 </Grid>
