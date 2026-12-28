@@ -23,7 +23,6 @@ const RemarkList = () => {
   });
   const [expandedRemark, setExpandedRemark] = useState<string | null>(null);
   const [remarkdata, setRemarkTreData] = useState<any>();
-  const [childrenByRemarkId, setChildrenByRemarkId] = useState<Record<number, any[]>>({});
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedRemarkData, setExpandedReamarkData] = useState<any>();
@@ -31,10 +30,11 @@ const RemarkList = () => {
   const resultsPerPage = 10;
   const [totalPages, setTotalPages] = useState(1);
   const [count, setCount] = useState(0);
+  const [recentRemarkLookup, setRecentRemarkLookup] = useState<any[]>([]);
 
   const searchParams = new URLSearchParams(location.search);
   const activeMenuTab = searchParams.get('tab') || localStorage.getItem('activeMenuLink') || 'tree';
-  const roomType = localStorage.getItem('roomType') ?? 'normal';
+  const roomType = searchParams.get('room') || localStorage.getItem('roomType') || 'normal';
 
   const toTimestamp = (dateArray: any): number => {
     if (!Array.isArray(dateArray) || dateArray.length < 5) return 0;
@@ -46,8 +46,13 @@ const RemarkList = () => {
    * get the remark based on the current page, roomType, and active tab (tree / recent / newarticle)
    */
   useEffect(() => {
+    setCurrentPage(1);
+  }, [activeMenuTab, roomType]);
+
+  useEffect(() => {
     if (activeMenuTab === 'newarticle') {
-      navigate('/newarticles', { replace: true });
+      const selectedRoomType = searchParams.get('room') || roomType;
+      navigate(`/newarticles?room=${encodeURIComponent(selectedRoomType)}`, { replace: true });
       return;
     }
     if (activeMenuTab === 'recent') {
@@ -66,7 +71,7 @@ const RemarkList = () => {
    * function to get the remarks
    */
   const getRemarkList = async () => {
-    const currentRoomType = localStorage.getItem("roomType") || "normal";
+    const currentRoomType = roomType;
     const pageSize = activeMenuTab === 'recent' ? 15 : activeMenuTab === 'newarticle' ? 10 : resultsPerPage;
     const pageIndex = (activeMenuTab === 'tree' || activeMenuTab === 'recent') ? currentPage - 1 : 0;
 
@@ -82,30 +87,15 @@ const RemarkList = () => {
         let items: any[] = apiData.data.data;
 
         if (activeMenuTab === 'recent') {
-          items = items
+          const activeItems = items
             .filter((item) => item?.status == null || String(item.status) === '1')
-            .sort((a, b) => Number(b.id) - Number(a.id))
-            .slice(0, 15);
+            .sort((a, b) => Number(b.id) - Number(a.id));
+          setRecentRemarkLookup(activeItems);
+          items = activeItems;
           setRemarkList(items);
           const totalRecentCount = Number(apiData.data.count ?? items.length) || items.length;
           setCount(totalRecentCount);
           setTotalPages(Math.ceil(totalRecentCount / 15));
-
-          if (items.length > 0) {
-            const childResponses = await Promise.allSettled(
-              items.map((parent) => apiClient.get(`api/reply/children/${parent.id}`, {}))
-            );
-            const childrenMap: Record<number, any[]> = {};
-            items.forEach((parent, idx) => {
-              const res = childResponses[idx];
-              if (res.status === 'fulfilled' && Array.isArray(res.value?.data?.data)) {
-                childrenMap[parent.id] = res.value.data.data;
-              }
-            });
-            setChildrenByRemarkId(childrenMap);
-          } else {
-            setChildrenByRemarkId({});
-          }
         } else if (activeMenuTab === 'newarticle') {
           items = items
             .filter((item) => item?.status == null || String(item.status) === '1')
@@ -155,12 +145,45 @@ const RemarkList = () => {
       setExpandedReamarkData(item);
     } else {
 
-      let apiData: any
-
       SetLoaded(false)
       setExpandedRemark(item.id);
       sessionStorage.setItem('openRemarkId', String(item.id));
       sessionStorage.setItem('openedPageNo', String(currentPage));
+
+      if (activeMenuTab === 'recent' && navigateOnExpand) {
+        let rootItem = item;
+        const visited = new Set<number>();
+
+        while (rootItem?.remarks != null && Number(rootItem.remarks) !== 0) {
+          const parentId = Number(rootItem.remarks);
+          if (visited.has(parentId)) break;
+          visited.add(parentId);
+          const parentItem = recentRemarkLookup.find((remark) => Number(remark.id) === parentId);
+          if (!parentItem) break;
+          rootItem = parentItem;
+        }
+
+        let childItems: any[] = [];
+        try {
+          const apiData = await apiClient.get(`api/reply/children/${rootItem.id}`, {});
+          childItems = apiData?.data?.data ?? [];
+        } catch (error) {
+          console.error('Error fetching article remark tree:', error);
+        }
+
+        setExpandedReamarkData(rootItem);
+        navigate('/remarktree_reply', {
+          state: {
+            expandedRemarkData: rootItem,
+            remarkdata: childItems,
+            id: rootItem.id,
+            parentid: rootItem.id,
+          }
+        });
+        return;
+      }
+
+      let apiData: any
 
       try {
 
@@ -255,7 +278,7 @@ const RemarkList = () => {
   const hasRecentActivity = (item: any): boolean => {
     if (isWithin48Hours(item?.date)) return true;
     if (isWithin48Hours(item?.latestReplyDate)) return true;
-    const loadedChildren = childrenByRemarkId[item?.id] || (expandedRemark === item?.id ? remarkdata : null);
+    const loadedChildren = expandedRemark === item?.id ? remarkdata : null;
     if (Array.isArray(loadedChildren) && loadedChildren.some((child: any) => isWithin48Hours(child?.date))) {
       return true;
     }
@@ -329,13 +352,6 @@ const RemarkList = () => {
                     )}
                   </Grid>
                 </Grid>
-                {activeMenuTab === 'recent' && childrenByRemarkId[item.id] && childrenByRemarkId[item.id].length > 0 && (
-                  <Grid container>
-                    <Box>
-                      <TreeView value={childrenByRemarkId[item.id]} id={item.id} onNodeClick={(nodeId: number) => handleNodeClick(nodeId, item)} />
-                    </Box>
-                  </Grid>
-                )}
                 {activeMenuTab !== 'recent' && expandedRemark === item.id && remarkdata && item.id && loaded && (
                   <Grid container>
                     <Box>
