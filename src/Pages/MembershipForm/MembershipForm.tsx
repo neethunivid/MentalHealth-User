@@ -514,6 +514,7 @@ const MembershipForm = () => {
                                                         caption="名"
                                                         captionOnLeft={true}
                                                         fullwidth={false}
+                                                        required={true}
                                                         className='second-field-inputs'
                                                         id="membership-form-name"
                                                     />
@@ -550,6 +551,7 @@ const MembershipForm = () => {
                                                 caption="名"
                                                 captionOnLeft={true}
                                                 fullwidth={false}
+                                                required={true}
                                                 className='second-field-inputs'
                                                 id="membership-form-namek"
                                             />
@@ -871,7 +873,7 @@ const MembershipForm = () => {
                                     <FormInputTextField
                                         name="building_name"
                                         label="アパート・建物名"
-                                        required={true}
+                                        required={false }
                                         fullwidth={true}
                                         control={control}
                                         id="membership-form-building_name"
