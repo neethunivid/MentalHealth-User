@@ -38,6 +38,10 @@ const CancelMembership = () => {
             alert("パスワードを入力してください");
             return;
         }
+        if (data.reason === undefined || data.reason.trim() === "") {
+            alert("取り下げの理由を入力してください");
+            return;
+        }
         try {
             const DataRequest = {
                 "username": data.id,
@@ -66,7 +70,11 @@ const CancelMembership = () => {
             apiClient.setToken(apiData.data.data.token);
             //navigate('/remarklist');
             const id = apiData.data.data.user.id;
-            const response = await apiClient.delete(`api/members/member/${id}`);
+            const response = await apiClient.delete(`api/members/member/${id}`, {
+                data: {
+                    reason: data.reason
+                }
+            });
             localStorage.removeItem('roomType');
             localStorage.removeItem('memberId');
             localStorage.removeItem('memberNo');
