@@ -12,7 +12,7 @@ interface DataItem {
   id: number;
   title: string;
   depth?: string;
-  memberId?:string;
+  memberId?: string;
 }
 
 interface TreeNode {
@@ -26,8 +26,11 @@ interface TreeNode {
  * @param parentid 
  * @returns 
  */
-function createNestedStructure(data: DataItem[],parentid:any): TreeNode[] {
- 
+function createNestedStructure(data: DataItem[], parentid: any): TreeNode[] {
+  if (!data || !Array.isArray(data) || data.length === 0) {
+    return [];
+  }
+
   const itemMap: { [rid: number]: TreeNode } = {};
 
   let minId = data[0]["id"];
@@ -46,19 +49,20 @@ function createNestedStructure(data: DataItem[],parentid:any): TreeNode[] {
       children: [],
     };
   });
-  
+
   const tree: TreeNode[] = [];
 
   data.forEach((item) => {
     const node = itemMap[item.id];
-   
+
     if (item.remarks === parentid) {
       tree.push(itemMap[item.id]);
-      
+
     } else {
       const parent = itemMap[item.remarks];
-     
-      parent.children.push(node);
+      if (parent) {
+        parent.children.push(node);
+      }
     }
   });
   return tree;
@@ -69,7 +73,7 @@ function createNestedStructure(data: DataItem[],parentid:any): TreeNode[] {
  * @param dateArray 
  * @returns 
  */
-const isWithin48Hours = (dateArray:any) => {
+const isWithin48Hours = (dateArray: any) => {
   if (!dateArray || !Array.isArray(dateArray) || dateArray.length < 5 || dateArray.length > 6) {
     return false;
   }
@@ -94,9 +98,9 @@ const isWithin48Hours = (dateArray:any) => {
  * @param param0 
  * @returns 
  */
-const TreeView = ({ value,id, onNodeClick }: any) => {
+const TreeView = ({ value, id, onNodeClick }: any) => {
 
-  const nestedData: TreeNode[] = createNestedStructure(value,id);
+  const nestedData: TreeNode[] = createNestedStructure(value, id);
   const renderTree = (nodes: TreeNode[], level = 1): JSX.Element => (
     <Grid>
       {nodes.map((node) => (
@@ -104,7 +108,7 @@ const TreeView = ({ value,id, onNodeClick }: any) => {
           <Grid item className="left-side" onClick={() => onNodeClick(node.item.id, node.item?.depth)}>
             <Typography className="bulleticon">{`•`}</Typography>
             <Typography className="titles">
-              {node.item?.title}   
+              {node.item?.title}
             </Typography>
             <Typography className="membername">{`By ${node.item?.memberId}`}</Typography>
             <Typography className="date">{DateConversion(node.item?.date)}</Typography>

@@ -352,7 +352,7 @@ const RemarkList = () => {
                     )}
                   </Grid>
                 </Grid>
-                {activeMenuTab !== 'recent' && expandedRemark === item.id && remarkdata && item.id && loaded && (
+                {activeMenuTab !== 'recent' && expandedRemark === item.id && Array.isArray(remarkdata) && remarkdata.length > 0 && item.id && loaded && (
                   <Grid container>
                     <Box>
                       <TreeView value={remarkdata} id={item.id} onNodeClick={handleNodeClick} />
